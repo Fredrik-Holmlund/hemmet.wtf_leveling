@@ -1,5 +1,5 @@
 """
-Sammanfattar de senaste 7 dagarna till dist/veckan.txt, underlaget till veckobrevet.
+Sammanfattar de senaste 7 dagarna (--dagar N när brevet kommer senare) till dist/veckan.txt, underlaget till veckobrevet.
 
   python scripts/veckan.py --src data/hemmet
 
@@ -63,13 +63,15 @@ def levels(events, fran, till, start):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--src", default="data/hc")
-    src = ROOT / p.parse_args().src
+    p.add_argument("--dagar", type=int, default=7, help="periodens längd, t.ex. dagarna sedan förra brevet")
+    args = p.parse_args()
+    src, D = ROOT / args.src, args.dagar
 
     data = json.loads((src / "members.json").read_text(encoding="utf-8"))
     members = data["members"]
     events = sorted((json.loads(r) for r in (src / "events.jsonl").read_text(encoding="utf-8").splitlines() if r.strip()), key=lambda e: e["t"])
     now = int(datetime.datetime.now(TZ).timestamp() * 1000)
-    fran = now - 7 * DAG
+    fran = now - D * DAG
 
     snaps = sorted((src / "snapshots").glob("*.json"))
 
@@ -85,7 +87,7 @@ def main():
     if fil.stem == RELEASE and fran < datetime.datetime.fromisoformat(RELEASE).replace(tzinfo=TZ).timestamp() * 1000:
         # Releaseveckan: hämtningen började först på morgonen, men alla började på level 1 vid midnatt
         denna = collections.Counter({m["name"]: m["level"] - 1 for m in members if m["level"] > 1})
-    forra = levels(events, fran - 7 * DAG, fran, json.loads(snapshot(fran - 7 * DAG).read_text(encoding="utf-8")))
+    forra = levels(events, fran - D * DAG, fran, json.loads(snapshot(fran - D * DAG).read_text(encoding="utf-8")))
     period = [e for e in events if e["t"] >= fran]
     lvl = {m["name"]: m["level"] for m in members}
 
@@ -100,7 +102,7 @@ def main():
     ut = [
         f"# {data['guild']}: veckan som gick",
         "",
-        f"Period: {tid(fran)} till {tid(now)} svensk tid (senaste 7 dagarna).",
+        f"Period: {tid(fran)} till {tid(now)} svensk tid (senaste {D} dagarna).",
         f"Senast hämtat från spelet: {data['generated']} UTC.",
         "Hämtas var 30:e minut, så klockslagen är ungefärliga. Namnen står som i spelet.",
     ]
