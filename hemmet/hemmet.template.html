@@ -760,6 +760,8 @@ dialog.armory::backdrop { background: rgba(2, 4, 10, .72); backdrop-filter: blur
 .tour-map { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 26px; }
 .tmap { position: relative; aspect-ratio: 420 / 668; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,.7), 0 0 0 2px rgba(217,169,63,.35), 0 24px 50px -24px #000; background: #1a140c; }
 .tmap::before { content: ""; position: absolute; inset: 0; background: var(--map) center / 100% 100%; filter: grayscale(.75) brightness(.58) contrast(1.02); }
+.tmap--hel::before { filter: saturate(.9) brightness(.92); }
+.tmap--hel .tz { display: none; }
 .tz { position: absolute; background-image: var(--map); background-repeat: no-repeat; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; filter: saturate(.9) brightness(.92); }
 .tmap__lbl { position: absolute; left: 0; right: 0; top: 14px; z-index: 3; text-align: center; font: 600 15px/1 var(--font-label); letter-spacing: var(--cap); text-transform: uppercase; color: var(--gold-300); text-shadow: 0 1px 3px #000, 0 0 12px #000; }
 .tflag { position: absolute; z-index: 2; height: 8.5%; width: auto; transform: translate(-50%, -88%); filter: drop-shadow(0 3px 3px rgba(0,0,0,.8)); cursor: pointer; transition: transform .2s; }

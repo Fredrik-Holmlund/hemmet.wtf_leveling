@@ -2135,7 +2135,8 @@ if (FV && document.documentElement.dataset.page === "bedrifter") {
   if (FV.map) {
     const zname = (a) => a.n.replace(/^Explore /, "");
     const lit = zones.filter((a) => a.h.length && FV.map[zname(a)]);
-    $("tourMap").innerHTML = [["kalimdor", "Kalimdor"], ["azeroth", "Eastern Kingdoms"]].map(([fn, lbl]) => `<div class="tmap" style="--map:url('ach/tour-${fn}.webp')"><span class="tmap__lbl">${lbl}</span>${lit.filter((a) => FV.map[zname(a)][0] === fn).map((a) => {
+    const hel = zones.every((a) => a.h.length);   // allt utforskat: hela kartan i färg, inte bara zonerna
+    $("tourMap").innerHTML = [["kalimdor", "Kalimdor"], ["azeroth", "Eastern Kingdoms"]].map(([fn, lbl]) => `<div class="tmap${hel ? " tmap--hel" : ""}" style="--map:url('ach/tour-${fn}.webp')"><span class="tmap__lbl">${lbl}</span>${lit.filter((a) => FV.map[zname(a)][0] === fn).map((a) => {
       const [, l, t, w, h, fx, fy, key] = FV.map[zname(a)];
       return `<i class="tz" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;background-size:${10000 / w}% ${10000 / h}%;background-position:${(l / (100 - w)) * 100}% ${(t / (100 - h)) * 100}%;-webkit-mask-image:url('ach/tour/${key}.webp');mask-image:url('ach/tour/${key}.webp')"></i>`
         + `<img class="tflag" src="ach/flag.webp" alt="" data-n="${esc(a.h[0][0].name)}" data-z="${esc(zname(a))}" data-w="${esc(a.h[0][0].name)}|${day(a.h[0][1])}|${a.h.length}" style="left:${fx}%;top:${fy}%">`;
