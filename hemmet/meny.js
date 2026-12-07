@@ -17,7 +17,7 @@
     { namn: "Resan", sajt: "resan", under: [["Levelingresan", "#resan"], ["Achievements", "#bedrifter"], ["Bedrifter", "bedrifter/"],
       ["Statistik", "#statistik"], ["Topplistor", "#topp"], ["Grupp", "#grupp"], ["Jämför", "#jamfor"]] },
     { namn: "Raiding", sajt: "raiding", under: [["Översikt", "#start", "start"], ["Raidgrupper", "#raidgrupper", "raidgrupper"],
-      ["Kalender", "#kalender", "kalender"], ["Roller &amp; ansvar", "#roller", "roller"]] },
+      ["LFM", "#lfm", "lfm"], ["Kalender", "#kalender", "kalender"], ["Roller &amp; ansvar", "#roller", "roller"]] },
     { namn: "Professions", sajt: "yrken" },
     { namn: "Butiken", sajt: "butik", under: [["Hyllan", "#/"], ["Frågor", "#faq"]] },
     { namn: "Om oss", sajt: "hem", del: "#faq" },
