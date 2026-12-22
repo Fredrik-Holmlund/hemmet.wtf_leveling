@@ -77,6 +77,13 @@ Bygget beskär dem med **samma skala räknat från fötterna** (`RENDER_REF`), s
 **Robusthet.** Alla anrop görs om upp till fyra gånger vid timeout eller avbrutet svar, även inloggningen.
 En karaktär som inte svarar hoppas över i stället för att fälla körningen. Loggen ligger i `data/hc/hamtning.log`.
 
+## HEMMET 2026 Wrapped
+
+`/wrapped/` byggs av `scripts/wrapped.py` (från `build_hemmet.py`) ur `hemmet/wrapped.template.html`. Bakgrunderna ligger i `assets/raw/wrapped/`, se README där.
+Siffrorna följer med vid varje hämtning till nyår och låses sedan i `data/hemmet/wrapped-2026/`: första körningen 2027 sparar årets sista medlemmar och
+ögonblicksbild innan den hämtar (`wrapped.py --frys`), och bygget sparar resultatet med porträtt och helkroppsbilder. Efter det räknas inget om.
+Mallen och bakgrunderna går fortfarande att ändra. Ta aldrig bort mappen: den går inte att räkna fram igen.
+
 ## Formspråket
 
 Reglerna nedan är bestämda efter mycket provande. Följ dem hellre än att hitta på nya.

@@ -51,6 +51,10 @@ jobs:
           key: bilder-${{ github.run_id }}
           restore-keys: bilder-
 
+      # HEMMET 2026 Wrapped låses vid nyår: måste ske innan hämtningen skriver över årets sista data. Gör inget annars
+      - name: Lås Wrapped vid nyår
+        run: python scripts/wrapped.py --frys --src "$OUT"
+
       - name: Hämta
         env:
           BNET_ID: ${{ secrets.BNET_ID }}
@@ -92,6 +96,7 @@ jobs:
           git config user.name "hemmet-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add "$OUT/members.json" "$OUT/items.json" "$OUT/state.json" "$OUT/events.jsonl" "$OUT/snapshots"
+          if [ -d "$OUT/wrapped-2026" ]; then git add "$OUT/wrapped-2026"; fi
           if git diff --cached --quiet; then echo "Inget nytt"; exit 0; fi
           git commit -m "Hämtning $(date -u +'%Y-%m-%d %H:%M') UTC"
           git pull --rebase --autostash   # bygget ändrar filer i hemmet/ som inte ska med

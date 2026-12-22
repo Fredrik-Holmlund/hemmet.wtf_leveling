@@ -283,7 +283,7 @@ def fetch_member(entry, prev=None, open_session=False):
     media = get(base + "/character-media") or {}
     avatar = next((a["value"] for a in media.get("assets", []) if a["key"] == "avatar"), None)
     m["avatar"] = bool(avatar) and download(avatar, AVATARS / f"{m['id']}.jpg", changed=True)
-    # helkroppsbilden (genomskinlig png, 1600×1200): laddas bara ner för dem som står på en pall, se fetch_renders()
+    # helkroppsbilden (genomskinlig png, 1600×1200): laddas ner i fetch_renders()
     m["renderUrl"] = next((a["value"] for a in media.get("assets", []) if a["key"] == "main-raw"), None)
     return m
 
@@ -295,22 +295,25 @@ BOARDS = [lambda m: m.get("ilvl"), lambda m: m.get("hk"), lambda m: m.get("pvpRa
 
 
 def fetch_renders(members):
-    """Helkroppsbilder för alla som kan hamna på en pall. Övriga bilder tas bort så att mappen inte växer."""
+    """Helkroppsbilder för alla, till pallarna och Wrapped (resan.hemmet.wtf/wrapped/). De som kan hamna på en pall
+    kollas varje körning, så att ny gear syns direkt. Övriga hämtas om när bilden är en vecka gammal."""
     out = OUT / "renders"
     out.mkdir(exist_ok=True)
-    wanted = {}
+    pall = set()
     for board in BOARDS:
         for group in [members] + [[m for m in members if m["cls"] == c] for c in set(CLASSES.values())]:
             ranked = sorted((m for m in group if (board(m) or 0) > 0), key=lambda m: -board(m))
-            for m in ranked[:3]:
-                if m.get("renderUrl"):
-                    wanted[m["id"]] = m["renderUrl"]
+            pall |= {m["id"] for m in ranked[:3]}
+    wanted = {m["id"]: m["renderUrl"] for m in members if m.get("renderUrl")}
+    def one(kv):
+        i, url = kv
+        return download(url, out / f"{i}.png", changed=True) if i in pall else download(url, out / f"{i}.png", max_age_h=168)
     with ThreadPoolExecutor(WORKERS) as ex:
-        ok = sum(ex.map(lambda kv: download(kv[1], out / f"{kv[0]}.png", changed=True), wanted.items()))
+        ok = sum(ex.map(one, wanted.items()))
     for f in out.glob("*.png"):
         if int(f.stem) not in wanted:
             f.unlink()
-    print(f"{ok} helkroppsbilder för pallarna")
+    print(f"{ok} helkroppsbilder")
 
 
 def item_info(ids, cache):
