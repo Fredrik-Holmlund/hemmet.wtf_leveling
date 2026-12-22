@@ -117,7 +117,7 @@ def bakgrunder():
             maxw = 1080 if im.height > im.width else 1600   # stående kortbilder och liggande montage
             if im.width > maxw:
                 im = im.resize((maxw, round(im.height * maxw / im.width)), Image.LANCZOS)
-            im.save(dst, "WEBP", quality=80, method=6)
+            im.save(dst, "WEBP", quality=80, method=4)
         finns.add(src.stem)
     return sorted(finns)
 
@@ -399,7 +399,7 @@ def lana():
                 top = min(box[1], box[3] - bh.RENDER_REF)
                 im = im.crop((box[0], top, box[2], box[3]))
                 im = im.resize((max(1, round(im.width * bh.RENDER_H / im.height)), bh.RENDER_H), Image.LANCZOS)
-                im.save(dst, "WEBP", quality=82, method=6)
+                im.save(dst, "WEBP", quality=82, method=4)
             return x["id"]
         except Exception:
             return None

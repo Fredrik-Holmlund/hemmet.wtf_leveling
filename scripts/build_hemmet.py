@@ -486,7 +486,7 @@ def main():
 
             im = im.resize((max(1, round(im.width * RENDER_H / im.height)), RENDER_H), Image.LANCZOS)
 
-            im.save(dst, "WEBP", quality=82, method=6)
+            im.save(dst, "WEBP", quality=82, method=4)   # 6 är 50 gånger långsammare och bara 2 % mindre
 
         renders.add(int(src.stem))
 
