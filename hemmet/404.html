@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fel dörr - HEMMET</title>
+<meta name="robots" content="noindex">
+<!-- Samma fil i alla HEMMET-repon. Originalet ligger i hemmet.wtf, ändra där och kopiera.
+     Den visas på alla domäner och på vilket djup som helst: bara absoluta adresser, inga andra filer. -->
+<link rel="icon" type="image/png" href="https://hemmet.wtf/assets/logo-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Marcellus&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* Värdena kommer från tokens.css */
+  :root {
+    color-scheme: dark;
+    --bg: #04070f; --act-500: #1286a3; --act-600: #075a70; --act-ink: #efe5d2; --act-rim: #d4bb92;
+    --gold-300: #f0d27a; --bone-50: #f4ede4; --ash-200: #c9bfb5; --ash-300: #a3978c; --line-strong: rgba(244, 237, 228, .2);
+    --font-display: "Cinzel", Georgia, serif; --font-ui: "Marcellus", Georgia, serif; --font-body: "Open Sans", system-ui, sans-serif;
+    --ease: cubic-bezier(.16, 1, .3, 1);
+    --bild: url("https://hemmet.wtf/assets/fel-dorr.webp");
+  }
+  * { box-sizing: border-box; }
+  body { position: relative; isolation: isolate; min-height: 100vh; min-height: 100svh; margin: 0; overflow-x: hidden; background: var(--bg); color: var(--ash-200); font: 400 17px/1.6 var(--font-body); font-synthesis: none; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--gold-300); outline-offset: 4px; border-radius: 4px; }
+
+  /* Samma målning, suddig, så att väggen fortsätter ut i mörkret */
+  .natt { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
+  .natt::before { content: ""; position: absolute; inset: -200px; background: var(--bild) 50% 30% / cover; filter: blur(110px) brightness(.3); }
+
+  .rum { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(8px, 3vw, 56px); max-width: 1440px; min-height: 100vh; min-height: 100svh; margin: 0 auto; padding-left: clamp(24px, 5vw, 72px); }
+  .logga { position: absolute; top: 24px; z-index: 2; display: inline-flex; align-items: center; gap: 10px; font: 700 17px/1 var(--font-display); letter-spacing: .14em; color: var(--bone-50); text-decoration: none; }
+  .logga img { height: 30px; }
+
+  .ord { position: relative; z-index: 1; }
+  h1 { margin: 0; font: 600 clamp(46px, 6.4vw, 88px)/1 var(--font-display); text-transform: uppercase; color: var(--bone-50); text-wrap: balance; }
+  h1 b { font-weight: 600; color: var(--gold-300); }
+  .svar { min-height: 3.2em; max-width: 26em; margin: 22px 0 26px; font-size: 18px; text-wrap: balance; }
+  .hem { display: inline-flex; padding: 17px 30px; border-radius: 4px; background: linear-gradient(180deg, var(--act-500), var(--act-600)); color: var(--act-ink); box-shadow: 0 0 0 1px var(--act-rim) inset, 0 10px 30px -12px rgba(10, 114, 141, .9); font: 400 17px/1 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; text-decoration: none; -webkit-text-stroke: .3px currentColor; transition: transform .2s var(--ease); }
+  .hem:hover { transform: translateY(-1px); }
+  .andra { margin-top: 44px; }
+  .andra p { margin: 0 0 6px; font-size: 15px; color: var(--ash-300); }
+  .andra ul { display: flex; flex-wrap: wrap; gap: 0 28px; margin: 0; padding: 0; list-style: none; }
+  .andra a { display: block; padding: 10px 0; font: 400 20px/1.2 var(--font-ui); color: var(--bone-50); text-decoration: underline; text-decoration-color: var(--line-strong); text-decoration-thickness: 1px; text-underline-offset: 6px; }
+  .andra a:hover { text-decoration-color: currentColor; }
+
+  /* Målningen är 756 × 1344. Ljusen och dörren ligger i procent av den */
+  .port { align-self: start; position: relative; width: min(50vw, 76vh); height: 100vh; height: 100svh; overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
+  .tavla { position: absolute; inset: 0 0 auto; aspect-ratio: 756 / 1344; background: var(--bild) 0 0 / 100% 100%; }
+  .port::after { content: ""; position: absolute; inset: auto 0 0; height: 22%; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
+  .ljus { position: absolute; width: 46%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 176, 74, .42), rgba(255, 140, 40, .14) 45%, transparent); mix-blend-mode: screen; pointer-events: none; animation: fladdra 3.7s ease-in-out infinite; }
+  .ljus--v { left: 10.5%; top: 31%; }
+  .ljus--h { left: 92%; top: 36.5%; animation-duration: 4.6s; animation-delay: -1.3s; }
+  .ljus--hem { left: 38%; top: 48%; width: 90%; opacity: .35; animation: none; transition: opacity .6s var(--ease); }
+  body:has(.hem:hover, .hem:focus-visible) .ljus--hem { opacity: 1; }   /* det lyser upp när man är på väg hem */
+  @keyframes fladdra { 0%, 100% { opacity: .75; } 22% { opacity: 1; } 38% { opacity: .62; } 55% { opacity: .95; } 74% { opacity: .7; } }
+
+  .dorr { position: absolute; left: 49%; top: 25%; width: 20.5%; height: 35%; border-radius: 45% 45% 4px 4px / 14% 14% 4px 4px; }
+  .dorr span { position: absolute; left: 50%; top: 66%; translate: -50% 0; font: 400 15px/1 var(--font-ui); white-space: nowrap; color: var(--bone-50); text-shadow: 0 1px 3px #000, 0 0 12px #000; opacity: 0; transition: opacity .2s; }
+  .dorr:hover span, .dorr:focus-visible span { opacity: 1; }
+  .knack { animation: knack .32s; }
+  @keyframes knack { 20%, 70% { transform: translate(2px, 1px); } 45% { transform: translate(-1px, 0); } }
+
+  @media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+    .rum { display: block; padding: 0 24px 32px; }
+    .logga { top: 18px; }
+    .port { position: absolute; z-index: -1; inset: 0 0 auto; width: 100%; height: auto; aspect-ratio: 756 / 1180; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
+    .port::after { display: none; }
+    .tavla { top: -9vw; }
+    .ord { padding-top: min(104vw, 76svh); pointer-events: none; }
+    .ord a { pointer-events: auto; }
+    .svar { margin: 12px 0 18px; font-size: 17px; }
+    .andra { margin-top: 24px; }
+    .andra ul { gap: 0 18px; }
+    .andra a { font-size: 18px; }
+  }
+  @media (max-height: 520px) and (orientation: landscape) { .ord { padding: 68px 0 20px; } h1 { font-size: 44px; } .svar { min-height: 0; margin: 10px 0 16px; } .andra { margin-top: 18px; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="natt" aria-hidden="true"></div>
+<main class="rum">
+  <a class="logga" href="https://hemmet.wtf/"><img src="https://hemmet.wtf/assets/logo.webp" alt="">HEMMET</a>
+  <div class="ord">
+    <h1>Fel <b>dörr</b></h1>
+    <p class="svar" id="svar" aria-live="polite">Här bor ingen. Men hemma lyser det, och dörren står öppen.</p>
+    <a class="hem" href="https://hemmet.wtf/">Gå hem igen</a>
+    <nav class="andra" aria-label="Fler dörrar">
+      <p>Eller var det hit du skulle?</p>
+      <ul>
+        <li><a href="https://resan.hemmet.wtf/">Resan</a></li>
+        <li><a href="https://raiding.hemmet.wtf/">Raiding</a></li>
+        <li><a href="https://yrken.hemmet.wtf/">Professions</a></li>
+        <li><a href="https://butik.hemmet.wtf/">Butiken</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="port">
+    <div class="tavla" id="tavla">
+      <i class="ljus ljus--hem"></i><i class="ljus ljus--v"></i><i class="ljus ljus--h"></i>
+      <a class="dorr" id="dorr" href="https://hemmet.wtf/" aria-label="Knacka på dörren"><span>Knacka på</span></a>
+    </div>
+  </div>
+</main>
+<script>
+  // Dörren går att knacka på. Fjärde gången kommer någon och hämtar dig. Utan skript leder den hem direkt.
+  const SVAR = ["Knack, knack. Det är öppet.", "Det är fortfarande öppet.", "Du vet att man bara kan gå in?", "Okej, vi kommer och hämtar dig."];
+  const dorr = document.getElementById("dorr"), tavla = document.getElementById("tavla"), svar = document.getElementById("svar");
+  let knack = 0;
+  dorr.addEventListener("click", e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    if (knack >= SVAR.length) return;
+    svar.textContent = SVAR[knack++];
+    tavla.classList.remove("knack"); void tavla.offsetWidth; tavla.classList.add("knack");
+    if (knack === SVAR.length) setTimeout(() => { location.href = dorr.href; }, 1600);
+  });
+  addEventListener("pageshow", e => { if (e.persisted) knack = 0; });   // tillbakaknappen: börja om
+</script>
+</body>
+</html>
