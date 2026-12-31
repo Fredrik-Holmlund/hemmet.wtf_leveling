@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hall of Fame · HEMMET</title>
+<meta name="description" content="De som var först i HEMMET, och allt som fortfarande är kvar att ta.">
+<meta property="og:title" content="Hall of Fame">
+<meta property="og:description" content="De som var först i HEMMET, och allt som fortfarande är kvar att ta.">
+<meta property="og:url" content="https://resan.hemmet.wtf/hallen/">
+<link rel="icon" type="image/png" href="ach/logo-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Marcellus&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --obsidian-950: #04070f; --obsidian-900: #0a1020; --obsidian-850: #0e1628; --obsidian-800: #121b30;
+  --act-500: #1286a3; --act-600: #075a70; --act-ink: #efe5d2; --act-rim: #d4bb92;
+  --gold-300: #f0d27a; --gold-400: #d9a93f; --gold-500: #b0822a;
+  --bone-50: #f4ede4; --ash-200: #c9bfb5; --ash-300: #a3978c; --stone-400: #8a7f75;
+  --line: rgba(244, 237, 228, .1); --line-strong: rgba(244, 237, 228, .2);
+  --text-primary: var(--bone-50); --text-muted: var(--ash-300);
+  --font-display: "Cinzel", Georgia, serif; --font-ui: "Marcellus", Georgia, serif; --font-label: "Marcellus", Georgia, serif; --font-body: "Open Sans", system-ui, sans-serif;
+  --cap: .08em; --ease: cubic-bezier(.16, 1, .3, 1);
+  --perg: url("ach/achievementbackground.webp");
+}
+.c-warrior { --cls: #c69b6d } .c-paladin { --cls: #f48cba } .c-hunter { --cls: #aad372 } .c-rogue { --cls: #fff468 } .c-priest { --cls: #ffffff }
+.c-shaman { --cls: #2b8cf0 } .c-mage { --cls: #3fc7eb } .c-warlock { --cls: #8788ee } .c-druid { --cls: #ff7c0a }
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--obsidian-950); scroll-behavior: smooth; font-synthesis: none; }
+body { margin: 0; color: var(--ash-200); font: 400 16px/1.6 var(--font-body); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--gold-300); outline-offset: 3px; }
+main { overflow-x: clip; }   /* figurernas bilder är bredare än sina platser */
+.wrap { width: min(1180px, 100% - 32px); margin-inline: auto; }
+h1, h2 { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; color: var(--bone-50); margin: 0; line-height: 1.04; text-wrap: balance; }
+h1 span, h2 span { color: var(--gold-300); }
+h3 { margin: 0; font: 20px/1.2 var(--font-ui); color: var(--gold-300); }
+.num { font-family: var(--font-body); font-size: .92em; }
+.namn { font: 17px/1.2 var(--font-ui); color: var(--cls); overflow-wrap: anywhere; }
+time, .tid { font-size: 13px; color: var(--stone-400); font-variant-numeric: tabular-nums; }
+
+.topbar { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 12px;
+  background: rgba(4, 7, 15, .82); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.topbar > a { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 700 17px/1 var(--font-display); letter-spacing: .14em; color: var(--bone-50); }
+.topbar > a img { height: 30px; width: auto; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 10px 22px; border-radius: 4px; font: 15px/1.2 var(--font-ui); letter-spacing: .04em; color: var(--act-ink); text-decoration: none;
+  background: linear-gradient(var(--act-500), var(--act-600)); box-shadow: inset 0 0 0 1px var(--act-rim), 0 10px 26px -14px #000; }
+.btn:hover { filter: brightness(1.12); }
+.btn[disabled] { filter: saturate(.4) brightness(.8); cursor: progress; }
+
+/* ---------- Entrén: pallen ---------- */
+.entre { position: relative; isolation: isolate; padding-top: calc(64px + clamp(36px, 6vw, 72px)); text-align: center;
+  background: radial-gradient(46% 40% at 50% 62%, rgba(217,169,63,.2), transparent 74%), radial-gradient(90% 50% at 50% 104%, #1a1c22, transparent 70%); }
+.entre h1 { font-size: clamp(38px, 7vw, 88px); }
+/* inne i rummen ligger rubriken och dörrarna ovanpå scenen */
+.huvud { position: relative; z-index: 2; transition: opacity .3s; }
+.entre.inne { padding-top: 0; background: none; }
+.entre.inne .huvud { position: absolute; inset: calc(env(safe-area-inset-top, 0px) + 78px) 0 auto; pointer-events: none; }
+.entre.inne .huvud button { pointer-events: auto; }
+.entre.inne h1 { font-size: clamp(36px, 5.2vw, 72px); text-shadow: 0 2px 24px #000; }
+.entre.inne .dorrar { margin-top: 6px; }
+.entre.nara .huvud { opacity: 0; visibility: hidden; }
+/* samma svarvade sten som i 3D: krön med smal guldlist, skaft och fot */
+  background: linear-gradient(90deg, rgba(0,0,0,.72), rgba(0,0,0,.08) 36%, rgba(0,0,0,.16) 58%, rgba(0,0,0,.78)), linear-gradient(#77716a, #4d4a48 14px, #3f3d3d 60%, #2c2b2d); }
+/* dörren: på mobilen väljer man själv om rummen ska laddas */
+.pall { padding: 34px 0 10px; }
+.pall > img { display: block; width: clamp(120px, 36vw, 170px); height: auto; margin: 0 auto; filter: drop-shadow(0 0 34px rgba(240,210,122,.3)); }
+.vack { margin: 34px 0 0; }
+.vack .btn { min-height: 56px; padding-inline: 26px; font-size: 17px; }
+.vack small { display: block; margin-top: 10px; font-size: 14px; color: var(--ash-300); }
+
+/* rummen: dörrarna växlar, scenen fyller hela bredden */
+.dorrar { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 clamp(14px, 3vw, 38px); margin: 26px 0 0; }
+.dorrar[hidden], .rumvy[hidden], .pall[hidden] { display: none; }
+.dorrar button { padding: 10px 2px 12px; font: 18px/1.2 var(--font-ui); color: var(--ash-300); border-bottom: 2px solid transparent; }
+.dorrar button:hover { color: var(--bone-50); }
+.dorrar button[aria-selected="true"] { color: var(--bone-50); border-color: var(--act-500); }
+.entre .flikar { margin-top: 2px; }
+.flikar button { padding: 7px 2px 8px; font-size: 15px; }
+.rumvy { position: relative; height: clamp(600px, 100svh, 1300px); overflow: hidden; background: var(--obsidian-950); text-align: left; }
+.rumvy__scen::after { content: ""; position: absolute; inset: auto 0 0; height: 90px; background: linear-gradient(transparent, var(--obsidian-950)); pointer-events: none; }
+.rumvy__scen { position: absolute; inset: 0; transition: opacity .35s; }
+.rumvy.byter .rumvy__scen { opacity: 0; }
+/* laddningsskärmen: emblemet pulserar tills alla har kommit */
+.ladda { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 34px; padding-top: 12vh; opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; pointer-events: none; }
+.byter .ladda { opacity: 1; visibility: visible; transition: opacity .2s; }
+.ladda div { position: relative; display: grid; place-items: center; width: clamp(190px, 30svh, 300px); aspect-ratio: 1; }
+.ladda img { display: block; width: 56%; height: auto; animation: puls 1.5s ease-in-out infinite; }
+/* ringen fylls för varje hjälte som är laddad, och snurrar så länge */
+.ladda svg { position: absolute; inset: 0; animation: snurra 2.4s linear infinite; }
+.ladda circle { fill: none; stroke: rgba(240,210,122,.13); stroke-width: 2.4; }
+.ladda circle + circle { stroke: var(--gold-300); stroke-linecap: round; stroke-dasharray: calc(6 + 94 * var(--klart, 0)) 200; transition: stroke-dasharray .45s var(--ease); filter: drop-shadow(0 0 3px rgba(240,210,122,.6)); }
+@keyframes snurra { to { transform: rotate(1turn); } }
+.ladda p { margin: 0; font: 17px var(--font-ui); color: var(--ash-200); }
+@keyframes puls { 0%, 45%, 100% { transform: none; } 12% { transform: scale(1.07); } 24% { transform: scale(1.01); } 32% { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .ladda :is(img, svg) { animation: none; } }
+.rumvy canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.rumvy__vantar { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 34px 16px 58px; text-align: center; font-size: 13px; color: var(--ash-200); text-shadow: 0 1px 4px #000; pointer-events: none; }
+.tilltopp { position: absolute; left: 50%; bottom: 10px; z-index: 2; padding: 11px 14px; transform: translateX(-50%); font: 17px var(--font-ui); color: var(--bone-50); text-decoration: underline; text-decoration-color: var(--act-500); text-decoration-thickness: 2px; text-underline-offset: 6px; text-shadow: 0 1px 6px #000; }
+.entre.nara .tilltopp { display: none; }
+.skyltar { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.skylt { position: absolute; left: 0; top: 0; padding: 4px 9px 5px; text-align: center; white-space: nowrap; background: rgba(6,8,14,.78); border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.6), inset 0 0 0 1px rgba(217,169,63,.28); opacity: 0; transition: opacity .2s; }
+.skylt.syns { opacity: 1; }
+.skylt::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 20px; background: linear-gradient(rgba(217,169,63,.5), rgba(217,169,63,.1)); }
+.skylt.pekad { box-shadow: 0 0 0 1px #000, inset 0 0 0 1px var(--gold-300); }
+.skylt b { display: block; font: 15px/1.2 var(--font-ui); color: var(--cls); }
+.skylt span { font: 12px/1.35 var(--font-body); color: var(--ash-200); }
+/* inspect: den valda ensam i mörkret, gear på sidorna som i spelets karaktärsruta */
+.inspekt { --s: clamp(36px, 5.5svh, 72px); --g: clamp(7px, 1.7svh, 24px); position: absolute; inset: 0; z-index: 3; display: grid; grid-template: 1fr auto auto / minmax(0, 1fr) auto clamp(300px, min(56svh, 38vw), 820px) auto minmax(0, 1fr); gap: 0 clamp(16px, 2.2vw, 34px); align-items: center; padding: 78px clamp(16px, 3vw, 48px) 26px; pointer-events: none; animation: fram .5s .25s both; }
+.inspekt[hidden] { display: none; }
+@keyframes fram { from { opacity: 0; } }
+.inspekt > * { pointer-events: auto; }
+.i-vem { grid-area: 1 / 1; align-self: center; padding-left: 14%; text-align: right; transform: perspective(900px) rotateY(9deg); transform-origin: right; }
+.i-vem h2 { font: clamp(26px, 3.6svh, 42px)/1.1 var(--font-ui); text-transform: none; color: var(--cls); }
+.i-vem h2 small { display: block; margin-top: 4px; font: 14px/1.4 var(--font-body); color: var(--ash-300); }
+.i-vem .titel { margin: 10px 0 clamp(14px, 2.6svh, 32px); font: 600 clamp(16px, 2svh, 24px)/1.3 var(--font-display); letter-spacing: .06em; text-transform: uppercase; color: var(--gold-300); }
+.i-vem dl { margin: 0; display: grid; gap: clamp(9px, 1.7svh, 22px); }
+.i-vem dl div { display: flex; flex-direction: column-reverse; }
+.i-vem dd { margin: 0; font: 700 clamp(20px, 2.8svh, 34px)/1.05 var(--font-body); font-variant-numeric: tabular-nums; color: var(--bone-50); }
+.i-vem dt { font: clamp(13px, 1.5svh, 17px)/1.4 var(--font-ui); letter-spacing: .05em; color: var(--stone-400); }
+.i-rad { display: grid; gap: var(--g); }
+.i-rad.v { grid-area: 1 / 2; transform: perspective(900px) rotateY(9deg); }
+.i-rad.h { grid-area: 1 / 4; transform: perspective(900px) rotateY(-9deg); }
+.i-rad.n { grid-area: 2 / 2 / 3 / 5; display: flex; justify-content: center; gap: 20px; }
+.i-sak { width: var(--s); aspect-ratio: 1; padding: 0; display: block; border: 1px solid color-mix(in srgb, var(--q, #4a4c52) 62%, #15161a); background: #07080d; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.i-sak img { display: block; width: 100%; height: 100%; }
+.i-sak:is(:hover, :focus-visible, .vald) { border-color: var(--gold-300); box-shadow: 0 0 0 1px var(--gold-300), 0 0 18px rgba(217,169,63,.35); outline: 0; }
+.i-sak[disabled] { opacity: .45; cursor: default; border-color: #3a3c43; box-shadow: none; }
+.i-info { grid-area: 1 / 5; margin-right: 14%; height: calc(var(--s) * 8 + var(--g) * 7); max-width: 380px; transform: perspective(900px) rotateY(-9deg); transform-origin: left; }
+.i-info > div { max-height: 100%; overflow: auto; scrollbar-width: thin; padding-left: 16px; border-left: 2px solid var(--gold-500); }
+.i-info h3 { font: 14px/1.4 var(--font-ui); letter-spacing: .05em; color: var(--stone-400); }
+.i-info strong { display: block; margin: 2px 0 6px; font: clamp(20px, 2.5svh, 29px)/1.2 var(--font-ui); color: var(--q, var(--gold-300)); }
+.i-info p { margin: 0; font-size: clamp(14px, 1.6svh, 17px); line-height: 1.5; color: var(--ash-300); }
+.i-info .ench { color: var(--gold-300); }
+.i-info ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.i-info li { padding: 7px 0; }
+.i-info li b { display: block; font: clamp(16px, 1.9svh, 21px)/1.3 var(--font-ui); color: var(--gold-300); }
+.i-ut { grid-area: 3 / 2 / 4 / 5; justify-self: center; margin-top: 18px; }
+@media (max-width: 760px) {
+  .dorrar { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
+  .dorrar button { flex: none; min-height: 44px; }
+  .rumvy { height: clamp(560px, 100svh, 900px); }
+  .entre.inne .huvud { top: calc(env(safe-area-inset-top, 0px) + 68px); }
+  .inspekt { grid-template: auto 1fr auto auto auto auto / 46px 1fr 46px; gap: 0 10px; padding: 70px 14px 14px; align-items: start; }
+  .i-vem { display: contents; padding: 0; }
+  .i-vem header { grid-area: 1 / 1 / 2 / 4; text-align: center; }
+  .i-vem h2 { font-size: 23px; }
+  .i-vem .titel { margin: 2px 0 8px; font-size: 13px; }
+  .i-vem dl { grid-area: 5 / 1 / 6 / 4; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; text-align: center; }
+  .i-vem dd { font-size: 17px; }
+  .i-vem dt { font-size: 12px; }
+  .i-rad, .i-rad.v, .i-rad.h { gap: 6px; transform: none; }
+  .i-rad.v { grid-area: 2 / 1; }
+  .i-rad.h { grid-area: 2 / 3; justify-items: end; }
+  .i-rad.n { grid-area: 3 / 1 / 4 / 4; gap: 10px; }
+  .inspekt { --s: clamp(32px, 5svh, 42px); }
+  .i-info { grid-area: 4 / 1 / 5 / 4; height: 94px; width: 100%; max-width: none; margin: 12px 0 0; transform: none; }
+  .i-info ul { margin: 0; }
+  .i-info li { padding: 3px 0; }
+  .i-info strong { font-size: 18px; margin-bottom: 2px; }
+  .i-ut { grid-area: 6 / 1 / 7 / 4; margin-top: 8px; }
+  .skylt { padding: 3px 6px; }
+  .skylt b { font-size: 12px; }
+  .skylt span { display: none; }   /* namnen räcker, resten står på kortet */
+}
+section { padding-top: clamp(68px, 9vw, 120px); scroll-margin-top: 60px; }
+.rubrik { margin-bottom: 26px; }
+.rubrik h2 { font-size: clamp(30px, 4.6vw, 56px); }
+.rubrik p { margin: 10px 0 0; max-width: 58ch; color: var(--ash-300); }
+
+.namnrad { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; max-width: 900px; margin: 58px auto 0; padding: 0; list-style: none; }
+.namnrad button { padding: 5px 0; }
+.namnrad button:hover .namn { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- Topplistorna ---------- */
+/* topplistorna är en egen sida: skrollar man förbi rummet landar man med periodvalet överst */
+.topp { position: relative; z-index: 2; padding: 0 0 26px; background: #0a0d15; border-top: 1px solid rgba(217,169,63,.45); scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 53px); }
+/* valen ligger ovanför racet: kategori, lista och period, så att allt ryms på en skärm */
+.katval { display: flex; gap: 0 clamp(18px, 2.6vw, 36px); border-bottom: 1px solid var(--line); }
+.katval button { padding: 15px 0 12px; font: 18px/1.2 var(--font-ui); color: var(--ash-300); white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.katval button:hover, .perioder button:hover, .listval button:hover b { color: var(--bone-50); }
+.katval button[aria-selected="true"], .perioder button[aria-pressed="true"] { color: var(--bone-50); border-color: var(--act-500); }
+.banhuvud { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 8px 32px; margin-top: 20px; }
+.banhuvud h2 { font-size: clamp(28px, 3.6vw, 46px); color: var(--gold-300); }
+.banhuvud p { margin: 4px 0 0; color: var(--ash-300); }
+.banhuvud p b { font-weight: 400; color: var(--bone-50); }
+.perioder { display: flex; gap: 0 20px; }
+.perioder button { min-height: 40px; font: 16px var(--font-ui); color: var(--ash-300); white-space: nowrap; border-bottom: 2px solid transparent; }
+/* racet: en stor bana, ansiktena springer längst fram */
+.bana { margin-top: 14px; }
+.lopp { position: relative; }
+.lopp svg { display: block; overflow: visible; }
+.lopp .g { stroke: rgba(240,210,122,.12); } .lopp .g60 { stroke: rgba(240,210,122,.55); stroke-dasharray: 3 3; }
+.lopp text { font: 13px var(--font-body); fill: var(--ash-300); }
+.lopp polyline { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.lopp .linje { stroke: var(--cls); stroke-width: 3.2; filter: drop-shadow(0 0 5px rgba(0,0,0,.9)); transition: opacity .15s; }
+.lopp .spoke { stroke: var(--ash-300); stroke-width: 1.8; stroke-dasharray: 1 7; opacity: .8; }
+.lopp .trad { fill: none; stroke: var(--cls); opacity: .5; }
+.lopare { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; text-align: left; white-space: nowrap; transition: opacity .15s; will-change: transform; }
+.lopare :is(img, i) { display: block; width: 40px; height: 40px; object-fit: cover; border-radius: 3px; background: #10131c; box-shadow: 0 0 0 2px var(--cls), 0 4px 12px #000; }
+.lopare.etta :is(img, i) { width: 54px; height: 54px; box-shadow: 0 0 0 2px var(--cls), 0 0 0 4px #04070f, 0 0 0 5px var(--gold-300), 0 0 22px rgba(240,210,122,.35); }
+.lopare .namn { display: block; font-size: 16px; line-height: 1.2; text-shadow: 0 0 4px #04070f, 0 0 4px #04070f; }
+.lopare b { font: 600 14px/1.25 var(--font-body); font-variant-numeric: tabular-nums; color: var(--ash-200); text-shadow: 0 0 4px #04070f; }
+.lopare.etta b { font-size: 20px; color: var(--bone-50); }
+.lopare:hover .namn { text-decoration: underline; text-underline-offset: 4px; }
+.lopp.pekar :is(.linje, .lopare, .trad):not(.pekad) { opacity: .2 !important; }
+.bana ol { display: none; list-style: none; margin: 12px 0 0; padding: 0; }
+/* listorna i kategorin, med den som leder */
+.listval { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 0 14px; margin-top: 10px; }
+.listval button { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 9px 0 10px; text-align: left; border-bottom: 2px solid transparent; }
+.listval button[aria-selected="true"] { border-color: var(--act-500); }
+.listval :is(img, i) { flex: none; display: block; width: 36px; height: 36px; object-fit: cover; border-radius: 3px; background: #10131c; box-shadow: 0 0 0 1px var(--cls, var(--stone-400)); }
+.listval span { min-width: 0; }
+.listval b { display: block; font: 16px/1.25 var(--font-ui); color: var(--ash-300); white-space: nowrap; }
+.listval button[aria-selected="true"] b { color: var(--bone-50); }
+.listval .namn { display: block; font-size: 14px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Achievements: spelets egna rutor. Guld är taget, mörkt är kvar ---------- */
+.achs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; margin-top: 18px; }
+.ach { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 16px; align-items: center; min-height: 104px; padding: 12px 16px 12px 14px; border-radius: 6px; border: 1px solid rgba(0,0,0,.7);
+  background: linear-gradient(90deg, rgba(8,7,6,.74), rgba(8,7,6,.6)), var(--perg) center bottom / 100% 200%; box-shadow: inset 0 0 0 1px rgba(244,237,228,.07); }
+.ach.done { background: linear-gradient(90deg, rgba(20,13,4,.6), rgba(20,13,4,.4)), var(--perg) center top / 100% 200%; box-shadow: inset 0 0 0 1px rgba(240,210,122,.45); }
+.ach.bred { grid-column: 1 / -1; align-items: start; }
+.ach__ico { position: relative; width: 72px; height: 72px; display: grid; place-items: center; }
+.ach__ico img { width: 52px; height: 52px; border-radius: 3px; }
+.ach__ico::after { content: ""; position: absolute; inset: 0; background: url("ach/iconframe.webp") 0 0 / 128px auto no-repeat; }
+.ach:not(.done) .ach__ico img { filter: saturate(.45) brightness(.8); }
+.ach h3 { font: 600 18px/1.2 var(--font-display); letter-spacing: .02em; color: var(--bone-50); }
+.ach.done h3 { color: var(--gold-300); text-shadow: 0 1px 2px #000; }
+.ach p { margin: 3px 0 0; font-size: 14px; line-height: 1.4; color: var(--ash-200); text-shadow: 0 1px 2px #000; }
+.ach__bar { position: relative; height: 16px; margin-top: 7px; border-radius: 2px; background: rgba(0,0,0,.6); box-shadow: inset 0 0 0 1px rgba(244,237,228,.14); overflow: hidden; }
+.ach__bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#c79a38, #7a5717); }
+.ach__bar span { position: relative; display: block; text-align: center; font: 600 12px/16px var(--font-body); font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 1px 2px #000, 0 0 2px #000; }
+.ach__vem { margin-top: 4px; min-height: 24px; text-align: left; font-size: 14px; color: var(--ash-200); text-shadow: 0 1px 2px #000; }
+.ach__vem .namn { font-size: 16px; }
+.ach.done .namn { filter: brightness(1.3) saturate(.9); }   /* mörka klassfärger ska synas mot guldet */
+.ach__vem:hover .namn { text-decoration: underline; text-underline-offset: 4px; }
+.ach__pf img { display: block; width: 58px; height: 58px; object-fit: cover; border-radius: 3px; background: #10131c; box-shadow: 0 0 0 2px var(--cls), 0 3px 10px #000; }
+.ach .namnrad { justify-content: flex-start; margin: 6px 0 0; max-width: none; } .ach .namnrad .namn { font-size: 15px; text-shadow: 0 1px 2px #000; }
+.achs .btn { grid-column: 1 / -1; justify-self: center; margin-top: 10px; }
+.achs__del { grid-column: 1 / -1; margin: 6px 0 0; } .achs__del ~ .achs__del { margin-top: 22px; }
+.ach__rad { display: block; margin-top: 6px; font-size: 14px; color: var(--ash-200); }
+.achs__tomt { grid-column: 1 / -1; margin: 12px 0; color: var(--ash-300); }
+#achievements h2 { color: var(--bone-50); } #achievements .katval { margin-top: 10px; }
+
+
+/* ---------- Rummet med resan ---------- */
+.resan { position: relative; isolation: isolate; min-height: 340px; display: grid; align-content: end; padding: clamp(24px, 4vw, 48px); border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 1px #000, 0 0 0 5px #2a2c32, 0 0 0 7px var(--gold-500); margin: 7px; }
+.resan::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(4,7,15,.93) 20%, rgba(4,7,15,.45)), url("ach/choose-leveling.webp") center / cover; }
+.resan p { max-width: 50ch; }
+.knappar { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+
+/* ---------- Väggen ---------- */
+.vagg { padding: clamp(18px, 3vw, 36px); border-radius: 6px; background: linear-gradient(#171b24, #0c1018 70%); box-shadow: inset 0 1px 0 rgba(244,237,228,.07), 0 0 0 1px #000; }
+.sok { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 22px; }
+.sok input { flex: 1; min-width: 200px; max-width: 360px; min-height: 44px; padding: 10px 14px; border: 0; border-radius: 4px; font: 16px var(--font-body); color: var(--bone-50); background: rgba(4,7,15,.7); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.sok input::placeholder { color: var(--stone-400); }
+.sok output { font-size: 14px; }
+.band + .band { margin-top: 32px; }
+.band h3 small { margin-left: 8px; font: 14px var(--font-body); color: var(--stone-400); }
+.inskrift { list-style: none; margin: 10px 0 0; padding: 0; columns: 190px; column-gap: 22px; }
+.inskrift li { break-inside: avoid; }
+.inskrift button { display: flex; align-items: baseline; gap: 8px; width: 100%; min-height: 30px; text-align: left; text-shadow: 0 -1px 0 #000; }
+.inskrift .namn { font-size: 15px; }
+.inskrift i { flex: none; width: 3ch; text-align: right; font: normal 12px var(--font-body); color: var(--stone-400); }
+.inskrift .ute .namn { opacity: .62; }
+/* de 60 första syns, resten fälls ut (eller hittas i sökningen) */
+.vagg:not(.soker) .band:not(.oppen) li:nth-child(n + 61) { display: none; }
+.vagg:not(.soker) .band--dold:not(.oppen) .inskrift { display: none; }
+.soker li:not(.traff), .soker .fler { display: none; }
+.fler { margin-top: 12px; min-height: 44px; font: 16px var(--font-ui); color: var(--bone-50); text-decoration: underline; text-decoration-color: var(--act-500); text-underline-offset: 5px; }
+footer { margin-top: 110px; padding: 30px 0 44px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ash-300); }
+footer p { margin: 0 0 8px; max-width: 80ch; }
+
+/* ---------- Nischen ---------- */
+dialog { width: min(1500px, 100% - 32px); height: min(940px, 100dvh - 32px); max-height: none; padding: 0; border: 0; border-radius: 6px; color: var(--ash-200); overflow: hidden; outline: 0; background: radial-gradient(45% 60% at 50% 55%, #1b1a1c, transparent 75%), var(--obsidian-950); box-shadow: 0 0 0 1px var(--line-strong), 0 50px 120px -30px #000; }
+dialog::backdrop { background: rgba(2,4,9,.86); }
+dialog .inspekt { padding-block: 30px; animation-delay: 0s; grid-template-rows: 1fr auto; }
+.i-fig { grid-area: 1 / 3; position: relative; align-self: stretch; min-height: 0; }
+/* skuggan under fötterna */
+.i-fig::before { content: ""; position: absolute; left: 22%; right: 22%; bottom: 3%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.85), transparent); }
+.i-fig > img { position: absolute; inset: 0; width: 100%; height: 95%; object-fit: contain; object-position: center bottom; filter: brightness(1.18); }
+.i-fig > .i-klass { inset: 0; margin: auto; width: 96px; height: 96px; border-radius: 4px; opacity: .5; }
+.i-fig canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+.i-fig.i3d > img { display: none; }
+.i-info h3 ~ h3 { margin-top: 18px; }
+.i-vem h2:only-child { margin-bottom: clamp(14px, 2.6svh, 32px); }
+.stang { position: absolute; top: 10px; right: 10px; z-index: 3; width: 44px; height: 44px; font-size: 24px; line-height: 1; }
+.stang:hover { color: var(--bone-50); }
+
+@media (max-width: 1100px) {
+  .listval { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+}
+@media (max-width: 760px) {
+  .achs { grid-template-columns: 1fr; }
+  .ach { grid-template-columns: 58px minmax(0, 1fr) auto; gap: 12px; padding: 10px 12px; }
+  .ach__ico { width: 58px; height: 58px; } .ach__ico img { width: 42px; height: 42px; } .ach__ico::after { background-size: 103px auto; }
+  .ach h3 { font-size: 16px; } .ach__pf img { width: 44px; height: 44px; } .ach__vem { min-height: 32px; }
+  #achval { justify-content: flex-start; gap: 24px; }
+  dialog .inspekt { grid-template-rows: auto minmax(240px, 1fr) auto auto auto; padding: 18px 14px 14px; }
+  .i-fig { grid-area: 2 / 2; }
+  /* tummen drar kategorierna och listorna i sidled */
+  .katval, .listval { overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
+  .katval button { padding: 13px 0 11px; margin-bottom: 0; }
+  .listval { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: max-content; gap: 0 22px; margin-top: 4px; }
+  .listval :is(img, i) { display: none; }
+  .listval button { min-height: 52px; }
+  .banhuvud { margin-top: 14px; } .banhuvud > div { width: 100%; }
+  .perioder { justify-content: space-between; gap: 8px; } .perioder button { min-height: 44px; font-size: 15px; }
+  .lopare { gap: 0; } .lopare span { display: none; }
+  .lopare :is(img, i) { width: 28px; height: 28px; } .lopare.etta :is(img, i) { width: 34px; height: 34px; }
+  .bana ol { display: block; }
+  .bana li button { display: grid; grid-template-columns: 24px 1fr auto; gap: 6px; align-items: baseline; width: 100%; min-height: 40px; text-align: left; border-bottom: 1px solid var(--line); }
+  .bana li i { font: normal 14px var(--font-body); color: var(--stone-400); } .bana li .namn { font-size: 17px; } .bana li b { font: 600 16px var(--font-body); color: var(--bone-50); }
+  .inskrift { columns: 150px; column-gap: 12px; }
+  .inskrift button { min-height: 40px; align-items: center; }
+  dialog { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="topbar"><a href="https://hemmet.wtf/"><img src="ach/logo.webp" alt="" width="32" height="30">HEMMET</a><nav id="siteNav"></nav></header>
+<script src="meny.js"></script>
+
+<main>
+  <div class="entre" id="pallen">
+    <div class="huvud wrap" id="huvud">
+      <h1>Hall of <span>Fame</span></h1>
+      <div class="dorrar" id="dorrar" role="tablist" aria-label="Rummen" hidden></div>
+      <div class="dorrar flikar" id="flikar" role="tablist" aria-label="Raiderna" hidden></div>
+    </div>
+    <div class="rumvy" id="rumvy" hidden>
+      <div class="rumvy__scen" id="rumscen"></div>
+      <div class="ladda" id="ladda"><div><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/><circle cx="50" cy="50" r="47" pathLength="100"/></svg><img src="hallen/statyer/sigill.svg" alt="" width="180" height="193"></div><p role="status">Laddar hjältar</p></div>
+      <p class="rumvy__vantar" id="rumvantar"></p>
+      <a class="tilltopp" href="hallen/#topp">Till topplistorna</a>
+      <div class="inspekt" id="inspekt" hidden></div>
+    </div>
+    <div class="wrap">
+      <div class="pall" id="pall">
+        <img src="hallen/statyer/sigill.svg" alt="" width="180" height="193">
+        <p class="vack" id="vack"><button class="btn" type="button">LADDA IN HALL OF FAME</button><small><span id="vackMb"></span> MB</small></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // På datorn öppnas rummet av sig självt: visa laddningsskärmen redan från början
+    const DATORN = matchMedia("(pointer: fine) and (min-width: 900px)").matches && !navigator.connection?.saveData;
+    if (DATORN) { const e = (id) => document.getElementById(id); e("pallen").classList.add("inne"); e("rumvy").classList.add("byter"); e("rumvy").hidden = false; e("pall").hidden = true; }
+  </script>
+
+  <section class="topp" id="topp">
+    <div class="wrap">
+      <div class="katval" id="katval" role="tablist" aria-label="Kategori"></div>
+      <div class="listval" id="listval" role="tablist" aria-label="Lista"></div>
+      <div class="banhuvud"><div id="banrubrik"></div>
+        <div class="perioder" id="perioder" role="group" aria-label="Period"><button type="button" data-per="v">Den här veckan</button><button type="button" data-per="f">Förra veckan</button><button type="button" data-per="a">Genom tiderna</button></div></div>
+      <div class="bana" id="bana"></div>
+    </div>
+  </section>
+
+  <section id="achievements">
+    <div class="wrap">
+      <div class="banhuvud"><h2>Våra <span>achievements</span></h2>
+        <div class="perioder" id="achval" role="group" aria-label="Visa"></div></div>
+      <div class="katval" id="achkat" role="tablist" aria-label="Kategori"></div>
+      <div class="achs" id="achs"></div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section id="resan">
+      <div class="resan">
+        <div class="rubrik" style="margin:0"><h2>Level<span>ingresan</span></h2>
+        <p>Den 5 november stod vi allihop på level 1. Så här gick det till när vi tog oss därifrån, dag för dag.</p></div>
+        <div class="knappar"><a class="btn" href="./#resan">Gå in i resan</a><a class="btn" href="wrapped/">HEMMET 2026 Wrapped</a><a class="btn" href="bedrifter/">Bedrifter</a></div>
+      </div>
+    </section>
+
+    <section id="vaggen">
+      <div class="rubrik"><h2>Alla har <span>en plats</span></h2><p>Vi som nådde 60 här hemma står i den ordning vi kom fram.</p></div>
+      <div class="vagg" id="vagg">
+        <div class="sok"><input type="search" id="sok" placeholder="Hitta ditt namn" aria-label="Hitta ett namn på väggen" autocomplete="off"><output id="sokut"></output></div>
+        <div id="band"></div>
+      </div>
+    </section>
+    <footer><p>I hallen räknas det som hände medan man bodde i HEMMET. Hade man redan gjort det innan man flyttade in gick platsen till nästa. Samma sak när någon flyttar ut.</p><p id="fot"></p></footer>
+  </div>
+</main>
+
+<dialog id="nisch" aria-labelledby="nischnamn" tabindex="-1" autofocus><button class="stang" type="button" aria-label="Stäng">×</button><div class="inspekt" id="ninfo"></div></dialog>
+
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<script>
+const H = __DATA__;
+// folk: id → [namn, klass, level, används inte, bild (1 sparad i hallen, 2 dagens), staty, tid för level 60]
+const F = H.folk, $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const siffror = (s) => esc(s).replace(/#?\d+/g, '<span class="num">$&</span>');   // Marcellus nolla ser ut som ett O
+const SV = { timeZone: "Europe/Stockholm" };
+const dag = (t) => new Date(t).toLocaleDateString("sv-SE", { ...SV, day: "numeric", month: "short" }).replace(".", "");
+const klock = (t) => new Date(t).toLocaleTimeString("sv-SE", { ...SV, hour: "2-digit", minute: "2-digit" });
+const nar = (r) => (r[2] === "dag" ? dag(r[0]) : `${dag(r[0])} kl ${klock(r[0])}`);
+const KLASS = { warrior: "Warrior", paladin: "Paladin", hunter: "Hunter", rogue: "Rogue", priest: "Priest", shaman: "Shaman", mage: "Mage", warlock: "Warlock", druid: "Druid" };
+const bild = (id, liten) => { const f = F[id]; return !f || !f[4] ? "" : f[4] === 1 ? `hallen/bilder/${id}${liten ? `-${liten}` : ""}.webp` : `renders/${id}.webp`; };
+const img = (id, liten, lat = true) => (bild(id, liten) ? `<img src="${bild(id, liten)}" alt=""${lat ? ' loading="lazy"' : ""} decoding="async">` : "");
+const ikon = (i) => (i ? `<img class="ikon" src="hallen/ikoner/${i}.jpg" alt="" loading="lazy" width="34" height="34">` : "");
+const KLASSIKON = Object.fromEntries(Object.keys(KLASS).map((k, n) => [k, H.klass[n].i]));
+const ansikte = (id) => `<img src="hallen/${H.bust.includes(id) ? `bilder/${id}-b.webp` : `ikoner/${KLASSIKON[F[id][1]]}.jpg`}" alt="" loading="lazy">`;   // utan porträtt: klassens ikon
+const namn = (id) => `<span class="namn">${esc(F[id][0])}</span>`;
+const kl = (id) => `c-${F[id][1]}`;
+const ROM = ["#1", "#2", "#3", "#4", "#5"];
+
+// ---------- vem står för vad (till nischen) ----------
+const PRIS = {};
+const pris = (id, vad, tid) => { const p = (PRIS[id] ||= []); if (!p.some((x) => x[0] === vad)) p.push([vad, tid]); };
+H.pall.L60.forEach((r, i) => pris(r[1], `${ROM[i]} till level 60`, nar(r)));
+for (const x of Object.values(H.raid)) x.grupp[1].forEach((id) => pris(id, `Först med att döda ${x.boss}`, nar([x.grupp[0]])));
+H.klass.forEach((x) => x.h.forEach((r) => pris(r[1], `Första ${x.t} på level 60`, nar(r))));
+H["nivå"].forEach((x) => x.h.forEach((r) => pris(r[1], `Först till ${x.t.toLowerCase()}`, nar(r))));
+H.prof.forEach((x) => x.h.forEach((r) => pris(r[1], `Först till 300 i ${x.t}`, nar(r))));
+H.rep.forEach((x) => x.h.forEach((r) => pris(r[1], `Först exalted med ${x.t}`, nar(r))));
+H.pvp.forEach((x) => x.h.forEach((r) => pris(r[1], `Först med ${x.t}`, nar(r))));
+H.fm.forEach((x) => x.h.forEach((r) => pris(r[1], `Första ${x.t} till Field Marshal`, nar(r))));
+H.skatt.forEach((x) => x.h.forEach((r) => pris(r[1], x.t, `${r[2]}, ${dag(r[0])}`)));
+H.dung.forEach((x) => x.h.forEach((r) => pris(r[1], `Först med ${x.t}`, nar(r))));
+H["värld"].forEach((x) => x.h.forEach((r) => pris(r[1], `Först med ${x.t.toLowerCase().replace(/^hela (.)/, (_, c) => "hela " + c.toUpperCase())}`, nar(r))));
+H.zoner.forEach((x) => x.h.forEach((r) => pris(r[1], `Först i ${x.t}`, nar(r))));
+H.rekord.forEach(([t, vad, topp]) => topp[0] && pris(topp[0][0], t, `${topp[0][1]} ${vad}`));
+H["mål"].forEach((x) => x.h.forEach((r) => pris(r[1], x.t, `${x.d} ${dag(r[0])}`)));
+H.pvprek.forEach((x) => pris(x.h[0][1], x.t, x.h[0][2].toLocaleString("sv-SE")));
+
+// ---------- de fem första till 60 ----------
+const pall = H.pall.L60;
+
+const lankar = (ids) => `<ul class="namnrad">${ids.map((id) => `<li class="${kl(id)}"><button data-id="${id}">${namn(id)}</button></li>`).join("")}</ul>`;
+const ORD = Object.keys(KLASS);
+const klassvis = (ids) => [...ids].sort((a, b) => ORD.indexOf(F[a][1]) - ORD.indexOf(F[b][1]) || F[a][0].localeCompare(F[b][0], "sv"));
+
+// ---------- achievements: det vi har tagit och det som är kvar ----------
+const pvprykte = (x) => H.rep_pvp.includes(x.t);
+const tagen = (l, f, d) => l.filter((x) => x.h[0]).map((x) => ({ t: f(x), i: x.i, id: x.h[0][1], tid: x.h[0][0], d: d?.(x) || nar(x.h[0]) }));
+const sjalva = (k) => tagen(H["mål"].filter((x) => x.k === k), (x) => x.t, (x) => `${x.d} ${dag(x.h[0][0])}`);
+const TAGNA = {
+  HEMMET: [],
+  Levelingresan: [...tagen(pall.map((r) => ({ h: [r], i: 236567 })), (x) => `${ROM[pall.indexOf(x.h[0])]} till level 60`), ...tagen(H.klass, (x) => `Första ${x.t} på 60`), ...tagen(H["nivå"], (x) => `Först till ${x.t.toLowerCase()}`),
+    ...H.rekord.map(([t, d, topp], n) => topp[0] && { t, i: H.rekordikon[n].i, id: topp[0][0], tid: 0, d: `${topp[0][1]} ${d}` }).filter(Boolean), ...sjalva("Levelingresan")],
+  Raiding: [...Object.values(H.raid).map((x) => ({ t: `Först i ${x.n}`, i: x.i, tid: x.grupp[0], d: `${x.boss} föll ${nar([x.grupp[0]])}. Vi var ${x.var}.`, grupp: klassvis(x.grupp[1]) })), ...tagen(H.dung, (x) => x.t), ...sjalva("Raiding")],
+  Gear: [...tagen(H.skatt, (x) => x.t, (x) => `${x.h[0][2]}, ${dag(x.h[0][0])}`), ...tagen(H.dset, (x) => `Först med ${x.t}`), ...sjalva("Gear")],
+  Professions: [...tagen(H.prof, (x) => `300 i ${x.t}`), ...sjalva("Professions")],
+  PvP: [...tagen(H.pvp, (x) => `Först med ${x.t}`), ...tagen(H.fm, (x) => `Första ${x.t} till Field Marshal`), ...tagen(H.rep.filter(pvprykte), (x) => `Exalted med ${x.t}`), ...tagen(H.pvprek, (x) => x.t, (x) => x.h[0][2].toLocaleString("sv-SE")), ...sjalva("PvP")],
+  Exploration: [...tagen(H["värld"], (x) => x.t), ...tagen(H.rep.filter((x) => !pvprykte(x)), (x) => `Exalted med ${x.t}`), ...sjalva("Exploration"), ...tagen(H.zoner, (x) => `Först i ${x.t}`)],
+  Hemmaliv: sjalva("Hemmaliv"),
+};
+for (const x of H["mål"]) if (x["när"]) TAGNA[x.k].push({ g: 1, t: x.t, i: x.i, tid: x["när"], d: `${x.d} ${dag(x["när"])}` });
+for (const l of Object.values(TAGNA)) l.sort((a, b) => !!b.grupp - !!a.grupp || b.tid - a.tid);   // nyast först, raiderna överst
+const ATT_TA = Object.fromEntries(Object.keys(TAGNA).map((k) => [k, [...H["mål"].filter((x) => x.k === k && !x.h[0] && !x["när"]), ...(k === "Exploration" ? H.zoner.filter((z) => !z.h[0]).map((z) => ({ t: `Först i ${z.t}`, d: "Ingen av oss har sett hela kartan.", i: z.i })) : [])]
+  .sort((a, b) => !!b.g - !!a.g || (b.av ? b.nu / b.av : 0) - (a.av ? a.nu / a.av : 0))]));   // det gemensamma först, sedan närmast klart
+const heltal = (n) => n.toLocaleString("sv-SE");
+const achkort = (x) => `<article class="ach${x.av || !(x.id || x.grupp || x.tid) ? "" : " done"}${x.grupp ? " bred" : ""}"><span class="ach__ico"><img src="hallen/ikoner/${x.i}.jpg" alt="" loading="lazy"></span>
+  <div><h3>${siffror(x.t)}</h3><p>${esc(x.d)}</p>${x.av ? `<div class="ach__bar" role="img" aria-label="${heltal(x.nu)} av ${heltal(x.av)}"><i style="width:${Math.min(100, x.nu / x.av * 100)}%"></i><span>${heltal(x.nu)} / ${heltal(x.av)}</span></div>` : ""}
+  ${x.id ? `<button class="ach__vem ${kl(x.id)}" data-id="${x.id}">${x.av ? "Närmast: " : ""}${namn(x.id)}${x.fler > 0 ? ` och ${x.fler} till` : ""}</button>` : ""}${x.rad ? `<small class="ach__rad">${esc(x.rad)}</small>` : ""}${x.grupp ? lankar(x.grupp) : ""}</div>
+  ${x.id ? `<button class="ach__pf ${kl(x.id)}" data-id="${x.id}" tabindex="-1" aria-hidden="true">${ansikte(x.id)}</button>` : ""}</article>`;
+let achKat = "HEMMET", achTagna = false, achAlla = false;
+function achs() {
+  const l = (achTagna ? TAGNA : ATT_TA)[achKat], n = achAlla ? l.length : achTagna ? 14 : 20;
+  $("achkat").innerHTML = Object.keys(TAGNA).map((k) => `<button type="button" role="tab" aria-selected="${k === achKat}" data-ak="${k}">${k}</button>`).join("");
+  $("achval").innerHTML = [["Att ta", ATT_TA], ["Tagna", TAGNA]].map(([t, o], k) => `<button type="button" aria-pressed="${!!k === achTagna}" data-av="${k}">${t} <span class="num">${o[achKat].length}</span></button>`).join("");
+  const del = (rubrik, d) => (d.length ? `<h3 class="achs__del">${rubrik}</h3>${d.map(achkort).join("")}` : ""), visa = l.slice(0, n);
+  $("achs").innerHTML = (achTagna ? visa.map(achkort).join("") : del("Tillsammans", visa.filter((x) => x.g)) + del("På egen hand", visa.filter((x) => !x.g))) + (l.length ? "" : `<p class="achs__tomt">${achTagna ? "Inget taget än. Någon får börja." : "Allt är taget."}</p>`) + (l.length > n ? `<button class="btn" type="button" id="achmer">Visa alla ${l.length}</button>` : "");
+  const r = $("achkat"), b = r.querySelector('[aria-selected="true"]'); r.scrollLeft = b.offsetLeft - r.offsetLeft - (r.clientWidth - b.offsetWidth) / 2;
+}
+$("achievements").addEventListener("click", (e) => {
+  const k = e.target.closest("[data-ak]"), v = e.target.closest("[data-av]"), mer = e.target.closest("#achmer"); if (!k && !v && !mer) return;
+  if (k) achKat = k.dataset.ak; if (v) achTagna = v.dataset.av === "1"; achAlla = !!mer; achs();
+  (k ? $("achkat").querySelector('[aria-selected="true"]') : v && $("achval").querySelector('[aria-pressed="true"]'))?.focus({ preventScroll: true });
+});
+achs();
+
+// ---------- topplistorna: veckan, förra veckan och genom tiderna ----------
+const T = H.topp, tal = (v) => (typeof v === "number" ? v.toLocaleString("sv-SE") : esc(v));
+const PLAC = {};   // platserna i topplistorna, till character pane
+for (const [p, nar_] of [["v", "den här veckan"], ["f", "förra veckan"], ["a", "genom tiderna"]]) T.kat.forEach((k) => k.l.forEach((l) => l[p].forEach(([id, v]) => (PLAC[id] ||= []).push([`#${l[p].findIndex((r) => r[1] === v) + 1} i ${l.t}`, `${tal(v)} ${l.d} ${nar_}`]))));
+const kvar = () => { const h = Math.max(0, (T.slut - Date.now()) / 36e5); return h >= 48 ? `Nollas om ${Math.floor(h / 24)} dygn` : h >= 1 ? `Nollas om ${Math.floor(h)} h` : "Slutspurt"; };
+// under varje period står vad den omfattar
+const PERIOD = { v: `${kvar()}.`, f: `${dag(T.start - 7 * 864e5)} till ${dag(T.start - 864e5)}.`, a: "Sedan den 5 november." };
+// ---------- racet: linjerna från Wrapped, men ansiktena springer med längst fram ----------
+const DYGN = 864e5, VECKODAG = ["Ons", "Tor", "Fre", "Lör", "Sön", "Mån", "Tis"], STRECK = ["", "9 6", "2 6"];
+const RACET = { t: "Racet till 60", d: "De fem första av oss", race: H.racet, a: H.racet.map(([id, t]) => [id, nar([t])]), f: [] };
+const listorna = (k) => (PER !== "a" ? k.l : [...(k.t === "Levelingresan" ? [RACET] : []), ...k.l.filter((l) => l.a.length)]);
+let PER = "v", vald = "", loppet = 0;
+// en slumpad lista öppnas först, bland dem där det är liv den här veckan
+const slumpad = () => { const l = T.kat.flatMap((k) => k.l).filter((x) => x.v.length > 2 && x.v[0][1] >= 5); return l[Math.random() * l.length | 0] || T.kat[0].l[0]; };
+const platsen = (l, n) => (l.race ? n + 1 : l[PER].findIndex((r) => r[1] === l[PER][n][1]) + 1);
+const och = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} och ${l.at(-1)}` : l[0]);
+function laget(l) {
+  const r = l[PER], f = (id) => esc(F[id][0]); if (!r.length) return "Ingen än. Det är alltså bara att ta den.";
+  if (l.race) return `${f(r[0][0])} kom först. Tvåan kom ${Math.round((l.race[1][1] - l.race[0][1]) / 6e4)} minuter senare.`;
+  const ettor = r.filter((x) => x[1] === r[0][1]), tva = r[ettor.length];
+  if (ettor.length > 1) return ettor.length === 5 ? "Fem i topp på exakt samma siffra." : `${och(ettor.map((x) => f(x[0])))} ${PER === "f" ? "delade" : "delar"} på förstaplatsen.`;
+  return `${f(r[0][0])} ${PER === "f" ? "vann" : "leder"}${tva ? ` med ${tal(r[0][1] - tva[1])} före ${f(tva[0])}` : ""}.`;
+}
+function bana() {
+  const l = T.kat.flatMap(listorna).find((x) => x.t === vald) || (PER === "a" ? RACET : slumpad()), r = l[PER], fjol = PER === "v" ? l.f.filter((x) => x[1] === l.f[0][1]) : [], kat = T.kat.find((k) => listorna(k).includes(l));
+  vald = l.t;
+  $("banrubrik").innerHTML = `<h2>${siffror(l.t)}</h2><p>${l.d[0].toUpperCase() + l.d.slice(1)}. <b>${laget(l)}</b>${l.rad > 1 && fjol.length ? ` ${esc(F[fjol[0][0]][0])} har vunnit ${l.rad} veckor i rad.` : ""} ${PERIOD[PER]}</p>`;
+  $("bana").innerHTML = `<div class="lopp"></div>
+    <ol>${r.map(([id, v], n) => `<li class="${kl(id)}"><button data-id="${id}"><i>${platsen(l, n)}</i>${namn(id)}<b>${tal(v)}</b></button></li>`).join("")}</ol>`;
+  $("katval").innerHTML = T.kat.map((k) => `<button type="button" role="tab" aria-selected="${k === kat}" data-kat="${k.t}">${k.t}</button>`).join("");
+  $("listval").innerHTML = listorna(kat).map((x) => { const e = x[PER][0]; return `<button type="button" role="tab" class="${e ? kl(e[0]) : ""}" aria-selected="${x === l}" data-lista="${x.t}">${e ? ansikte(e[0]) : "<i></i>"}<span><b>${siffror(x.t)}</b>${e ? namn(e[0]) : "Ingen än"}</span></button>`; }).join("");
+  for (const id of ["katval", "listval"]) { const r = $(id), b = r.querySelector('[aria-selected="true"]'); r.scrollLeft = b.offsetLeft - r.offsetLeft - (r.clientWidth - b.offsetWidth) / 2; }   // på mobilen: det valda mitt i raden
+  const d = $("bana").querySelector(".lopp"); d.l = l; loppet++; d.style.height = `${hojd()}px`; startar.disconnect(); startar.observe(d);
+}
+// racet får den höjd som är kvar av skärmen
+const hojd = () => { const smal = $("bana").clientWidth < 700; return Math.round(Math.min(smal ? 340 : 560, Math.max(smal ? 260 : 320, innerHeight - 54 - $("bana").offsetTop - 40))); };
+const startar = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { startar.disconnect(); spring($("bana").querySelector(".lopp")); } }, { threshold: .35 });
+function spring(el, direkt) {
+  const l = el.l, W = el.bredd = el.clientWidth, HO = hojd(), smal = W < 700, race = l.race, vecka = !race && PER !== "a", nr = ++loppet;
+  const rader = race ? race.map(([id, , p]) => ({ id, p })) : l[PER].map(([id], n) => ({ id, p: l.s[PER][n].map((v, k) => [T.x[PER][k], v]).filter((p) => p[1] != null) }));
+  const spoke = PER === "v" && l.f[0] ? l.s.f[0].map((v, k) => [k, v]) : null;   // förra veckans etta, den man jagar
+  const slut = Math.max(.01, ...rader.map(({ p }) => p.at(-1)[0])), xm = vecka ? 7 : slut, lagst = race ? 20 : 0;
+  const tak = race ? 60 : Math.max(1, ...rader.map(({ p }) => p.at(-1)[1]), spoke ? spoke[7][1] : 0);
+  const steg = race ? 10 : [0, 1, 2, 3, 4, 5, 6].flatMap((e) => [1, 2, 5].map((a) => a * 10 ** e)).find((s) => tak / s <= 5);
+  const V = 14 + String(tak).length * 8, R = smal ? 46 : 220, TO = 30, BO = HO - 30;
+  const X = (d) => V + d / xm * (W - V - R), Y = (v) => BO - (v - lagst) / (tak - lagst) * (BO - TO), pt = (p) => p.map(([d, v]) => `${X(d).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+  const nat = []; for (let v = lagst; v <= tak; v += steg) nat.push(`<line x1="${V}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="g${race && v === 60 ? " g60" : ""}"/><text x="${V - 8}" y="${Y(v) + 4}" text-anchor="end">${tal(v)}</text>`);
+  const lucka = race ? 2 : smal ? 14 : 7, xl = vecka ? VECKODAG.map((d, k) => [k + .5, d]) : Array.from({ length: Math.floor(xm / lucka) + 1 }, (_, k) => k * lucka).map((d) => [d, dag((race ? Date.UTC(2026, 10, 4, 23) : T["släpp"]) + d * DYGN)]);
+  const sett = {}; rader.forEach((x) => { const c = F[x.id][1]; x.streck = STRECK[(sett[c] = (sett[c] ?? -1) + 1) % 3]; });   // samma klass flera gånger
+  const sp = spoke && [Math.max(14, Y(spoke[7][1])), `${esc(F[l.f[0][0]][0])}, ${tal(spoke[7][1])}`];
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${HO}" width="${W}" height="${HO}" role="img" aria-label="${l.t}: ${rader.map((x) => esc(F[x.id][0])).join(", ")}"><defs><clipPath id="fram"><rect x="0" y="-20" width="0" height="${HO + 40}"/></clipPath></defs>${nat.join("")}
+    ${xl.map(([d, t]) => `<text x="${X(d)}" y="${HO - 6}" text-anchor="middle">${t}</text>`).join("")}
+    ${sp ? `<polyline points="${pt(spoke)}" class="spoke"/>${smal ? `<text x="${X(7)}" y="${sp[0] - 10}" text-anchor="end">Förra veckan: ${sp[1]}</text>` : `<text x="${X(7) + 10}" y="${sp[0] - 2}">Förra veckans etta</text><text x="${X(7) + 10}" y="${sp[0] + 15}">${sp[1]}</text>`}` : ""}
+    <g clip-path="url(#fram)">${rader.map((x, n) => `<polyline points="${pt(x.p)}" class="linje ${kl(x.id)}" data-n="${n}"${x.streck ? ` stroke-dasharray="${x.streck}"` : ""}/>`).reverse().join("")}</g>
+    ${rader.map((x, n) => `<path class="trad ${kl(x.id)}" data-n="${n}"/>`).join("")}</svg>
+    ${rader.map((x, n) => `<button type="button" class="lopare ${kl(x.id)}" data-id="${x.id}" data-n="${n}" aria-label="${esc(F[x.id][0])}">${ansikte(x.id)}<span>${namn(x.id)}<b></b></span></button>`).join("")}`;
+  const ram = el.querySelector("rect"), knapp = [...el.querySelectorAll(".lopare")], trad = [...el.querySelectorAll(".trad")];
+  rader.forEach((x, n) => { x.k = knapp[n]; x.b = x.k.querySelector("b"); x.t = trad[n]; x.n = n; });
+  const vid = (p, d) => { if (d >= p.at(-1)[0]) return p.at(-1); let k = 1; while (k < p.length && p[k][0] < d) k++; const [a, b] = [p[k - 1], p[k] || p[k - 1]], u = b[0] > a[0] ? Math.max(0, (d - a[0]) / (b[0] - a[0])) : 0; return [d, a[1] + (b[1] - a[1]) * u]; };
+  const rita = (d) => {
+    ram.setAttribute("width", d >= slut ? W : X(d));
+    const s = rader.map((x) => { const [dx, v] = vid(x.p, d); return { x, v, px: X(dx), y: Y(v), med: d >= x.p[0][0] }; }).sort((a, b) => b.v - a.v || a.px - b.px || a.x.n - b.x.n);
+    const mellan = smal ? 34 : 48, y = []; s.forEach((o, k) => { y[k] = Math.max(o.y, k ? y[k - 1] + mellan + (k === 1 ? 9 : 0) : 22); });
+    for (let k = s.length - 1, max = BO - 22; k >= 0; k--, max -= mellan + (k === 0 ? 9 : 0)) y[k] = Math.min(y[k], max);
+    const lx = X(d) + (smal ? 12 : 22);
+    s.forEach((o, k) => {
+      const st = o.x.k.style; st.transform = `translate(${lx.toFixed(1)}px,${y[k].toFixed(1)}px) translateY(-50%)`; st.opacity = o.med ? "" : 0;
+      o.x.k.classList.toggle("etta", k === 0); o.x.t.setAttribute("d", o.med ? `M${o.px.toFixed(1)} ${o.y.toFixed(1)}L${lx.toFixed(1)} ${y[k].toFixed(1)}` : "");
+      const text = d >= slut || race && o.v >= 60 ? tal(l[PER][o.x.n][1]) : tal(Math.round(o.v)); if (o.x.b.textContent !== text) o.x.b.textContent = text;
+    });
+  };
+  if (direkt || matchMedia("(prefers-reduced-motion: reduce)").matches) return rita(slut);
+  const tid = PER === "v" ? 1200 + slut * 550 : 5000; let t0;
+  const steget = (t) => { if (nr !== loppet || !el.isConnected) return; t0 ??= t; const u = Math.min(1, (t - t0) / tid); rita(slut * u); if (u < 1) requestAnimationFrame(steget); };
+  rita(0); requestAnimationFrame(steget);
+}
+addEventListener("resize", () => { const d = $("bana").querySelector(".lopp"); if (!d?.bredd) return; const h = `${hojd()}px`; if (d.bredd !== d.clientWidth || (d.bredd >= 700 && d.style.height !== h)) { d.style.height = h; spring(d, true); } });
+function period(per) {
+  PER = per;
+  document.querySelectorAll("#perioder button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.per === per));
+  bana();
+}
+$("topp").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-lista], [data-kat]"); if (!b) return;
+  vald = b.dataset.lista || listorna(T.kat.find((k) => k.t === b.dataset.kat))[0].t; bana();
+  $(b.dataset.lista ? "listval" : "katval").querySelector('[aria-selected="true"]').focus({ preventScroll: true });
+});
+// pekar man på någon lyser den linjen
+$("bana").addEventListener("pointerover", (e) => { const n = e.target.closest?.(".lopare")?.dataset.n, d = $("bana").querySelector(".lopp"); d.classList.toggle("pekar", n != null); d.querySelectorAll("[data-n]").forEach((x) => x.classList.toggle("pekad", x.dataset.n === n)); });
+$("perioder").addEventListener("click", (e) => { const b = e.target.closest("[data-per]"); if (b) period(b.dataset.per); });
+period("v");
+
+// Rummet och topplistorna är två sidor: stannar man mitt emellan glider man vidare åt det håll man var på väg
+document.querySelector(".tilltopp").addEventListener("click", (e) => { e.preventDefault(); e.currentTarget.blur(); $("topp").scrollIntoView(); });
+let vila = scrollY, egen = false;   // bara när man själv skrollar, inte när sidan flyttar sig eller fönstret ändras
+for (const h of ["wheel", "touchmove", "keydown"]) addEventListener(h, () => { egen = true; }, { passive: true });
+const glid = () => {
+  const y = scrollY, mal = $("topp").offsetTop - parseFloat(getComputedStyle($("topp")).scrollMarginTop), ner = y > vila, sjalv = egen; vila = y; egen = false;
+  if (!sjalv || !$("pallen").classList.contains("inne") || $("pallen").classList.contains("nara") || y <= 40 || y >= mal - 4) return;
+  scrollTo({ top: ner ? mal : 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+};
+if ("onscrollend" in window) addEventListener("scrollend", glid);
+else { let t; addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(glid, 200); }, { passive: true }); }
+
+// ---------- väggen ----------
+const alla = Object.entries(F), abc = ([, a], [, b]) => b[2] - a[2] || a[0].localeCompare(b[0], "sv");
+$("band").innerHTML = [["Nådde 60 här hemma", alla.filter(([, f]) => f[6]).sort((a, b) => a[1][6] - b[1][6]), true],
+  ["Flyttade in på level 60", alla.filter(([, f]) => !f[6] && f[2] >= 60).sort(abc)],
+  ["På väg", alla.filter(([, f]) => !f[6] && f[2] < 60).sort(abc)]].map(([t, l, nr]) => l.length ? `<div class="band${nr ? "" : " band--dold"}"><h3>${siffror(t)}<small>${l.length} namn</small></h3><ol class="inskrift">${l.map(([id, f], i) =>
+  `<li class="${kl(id)}" data-s="${esc(f[0].toLowerCase())}"><button data-id="${id}"><i>${nr ? i + 1 : f[2]}</i>${namn(id)}</button></li>`).join("")}</ol>${nr && l.length <= 60 ? "" : `<button class="fler" type="button">${nr ? `Visa alla ${l.length}`.replace(/\d+/, '<span class="num">$&</span>') : "Visa namnen"}</button>`}</div>` : "").join("");
+$("band").addEventListener("click", (e) => { const b = e.target.closest(".fler"); if (b) { b.parentElement.classList.add("oppen"); b.remove(); } });
+$("sok").addEventListener("input", () => {
+  const q = $("sok").value.trim().toLowerCase(); let n = 0;
+  $("vagg").classList.toggle("soker", !!q);
+  document.querySelectorAll(".inskrift li").forEach((l) => { const ja = !!q && l.dataset.s.includes(q); l.classList.toggle("traff", ja); if (ja) n++; });
+  $("sokut").textContent = !q ? "" : n ? `${n} träff${n > 1 ? "ar" : ""}` : "Ingen med det namnet";
+});
+$("sok").addEventListener("keydown", (e) => { if (e.key === "Enter") document.querySelector(".traff button")?.click(); });
+$("fot").textContent = `Senast uppdaterad ${nar([H.nu])}.`;
+
+// ---------- 3D: hämtas först när någon ber om det ----------
+let modul; const tredje = () => (modul ||= import("./hallen/hallen3d.js").catch((e) => { modul = null; throw e; }));
+const webgl = (() => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } })();
+let nischen = null;
+
+// ---------- rummen ----------
+// Vem som står var, i den ordning de tog platsen. Samma person kan stå i flera rum, men bara en gång i varje.
+const forst = (l, text) => l.filter((x) => x.h[0]).sort((a, b) => a.h[0][0] - b.h[0][0]).map((x) => [x.h[0][1], text(x)]);
+const egna = (k) => forst(H["mål"].filter((x) => x.k === k), (x) => x.t);
+const RUMMEN = {
+  elden: ["Levelingresan", H.klass.filter((x) => x.h[0]).sort((a, b) => a.h[0][0] - b.h[0][0]).map((x) => { const id = x.h[0][1], i = pall.findIndex((r) => r[1] === id); return [id, i < 0 ? `Första ${x.t} på 60` : `${ROM[i]} till level 60, första ${x.t}`]; })],
+  raid: ["Raiding", Object.values(H.raid).flatMap((x) => x.grupp[1].map((id) => [id])),
+    // en flik per raid, i samma ordning som RAIDNAMN i hallen.py. En ny raid dyker upp när guilden har klarat den
+    Object.fromEntries(Object.entries(H.raid).map(([k, x]) => [k, [x.n, klassvis(x.grupp[1]).map((id) => [id, `Först med att döda ${x.boss}`])]]))],
+  skatt: ["Gear", [...forst(H.skatt, (x) => x.t), ...forst(H.dset, (x) => `Först med ${x.t}`), ...egna("Gear")]],
+  verkstad: ["Professions", [...forst(H.prof, (x) => `300 i ${x.t}`), ...egna("Professions")]],
+  slag: ["PvP", [...forst(H.pvp, (x) => `Först med ${x.t}`), ...forst(H.fm, (x) => `Första ${x.t} till Field Marshal`), ...forst(H.rep.filter((x) => H.rep_pvp.includes(x.t)), (x) => `Först exalted med ${x.t}`), ...H.pvprek.map((x) => [x.h[0][1], x.t]), ...egna("PvP")]],
+  vagen: ["Exploration", [...forst(H["värld"], (x) => x.t), ...forst(H.dung, (x) => x.t), ...forst(H.rep.filter((x) => !H.rep_pvp.includes(x.t)), (x) => `Först exalted med ${x.t}`), ...egna("Exploration"), ...forst(H.zoner, (x) => `Först i ${x.t}`)]],
+};
+const samling = (k, u) => { const m = new Map(); for (const [id, t] of u ? RUMMEN[k][2][u][1] : RUMMEN[k][1]) F[id] && (m.get(id) || m.set(id, []).get(id)).push(t);
+  return [...m].map(([id, t]) => ({ id, namn: F[id][0], klass: F[id][1], staty: F[id][5], bild: bild(id), titel: t[0], rad: siffror(t[0]) + (t.length > 1 ? ` och ${t.length - 1} till` : "") })); };
+let hallen = null, rumNu = "", delNu = "", folkNu = [];
+// Vitrinen: gear och siffror för alla i rummen, hämtas när någon kliver in
+let vitrinen = null; const vitrin = () => (vitrinen ||= fetch("hallen/vitrin.json").then((r) => { if (!r.ok) throw r.status; return r.json(); }).catch((e) => { vitrinen = null; console.warn(e); return null; }));
+const Q = ["#9d9d9d", "#ffffff", "#1eff00", "#0070dd", "#a335ee", "#ff8000"];
+const PLATS = ["Head", "Neck", "Shoulders", "Shirt", "Chest", "Waist", "Legs", "Feet", "Wrists", "Hands", "Ring", "Ring", "Trinket", "Trinket", "Back", "Main hand", "Off hand", "Ranged", "Tabard"];
+const GEAR = { v: [0, 1, 2, 14, 4, 3, 18, 8], h: [9, 5, 6, 7, 10, 11, 12, 13], n: [15, 16, 17] };
+async function inspekt(i) {
+  const k = $("inspekt"); k.hidden = true; $("pallen").classList.toggle("nara", i >= 0); $("rumvantar").hidden = i >= 0; if (i < 0) return;
+  const { id, titel } = folkNu[i], V = await vitrin(); if (!$("pallen").classList.contains("nara") || folkNu[i]?.id !== id) return;
+  panel(k, id, titel, V); k.insertAdjacentHTML("beforeend", '<button class="btn i-ut" type="button">Tillbaka till de andra</button>');
+  k.hidden = false;
+  k.querySelector(".i-ut").onclick = () => hallen.fokus(-1);
+}
+// character pane: samma i rummen och när man klickar på någon i listorna
+function panel(k, id, titel, V, figur = "") {
+  const f = F[id], [spec, tal, gear] = V?.vem[id] || [], bar = new Map((gear || []).map((g) => [g[0], g]));
+  const ruta = (p) => { const g = bar.get(p), s = g && V.sak[g[1]]; return s ? `<button class="i-sak" type="button" data-p="${p}" style="--q:${Q[s[1]] || Q[1]}" aria-label="${PLATS[p]}: ${esc(s[0])}">${s[2] ? `<img src="hallen/foremal/${s[2]}.jpg" alt="">` : ""}</button>` : `<button class="i-sak" type="button" disabled aria-label="${PLATS[p]}: tomt"></button>`; };
+  const del = (rubrik, l) => (l?.length ? `<h3>${rubrik}</h3><ul>${l.map(([v, t]) => `<li><b>${siffror(v)}</b><span class="tid">${esc(t)}</span></li>`).join("")}</ul>` : "");
+  const p = PRIS[id] || [], egna = f[6] && !p.some(([v]) => /level 60|på 60/.test(v)) ? [...p, ["Level 60", nar([f[6]])]] : p, info = del("Achievements", egna) + del("Topplistorna", PLAC[id]), priser = info && `<div>${info}</div>`;
+  k.className = `inspekt ${kl(id)}`;
+  k.innerHTML = `<div class="i-vem"><header><h2 id="${figur && "nischnamn"}">${esc(f[0])}<small>Level ${f[2]} ${spec ? `${esc(spec)} ` : ""}${KLASS[f[1]]}</small></h2>${titel ? `<p class="titel">${siffror(titel)}</p>` : ""}</header>
+    ${tal ? `<dl>${V.rubrik.map((r, n) => `<div><dt>${r}</dt><dd>${tal[n].toLocaleString("sv-SE")}</dd></div>`).join("")}</dl>` : ""}</div>${figur}
+    ${gear ? Object.entries(GEAR).map(([s, l]) => `<div class="i-rad ${s}">${l.map(ruta).join("")}</div>`).join("") : ""}
+    <div class="i-info" aria-live="polite">${priser}</div>`;
+  let fast = null;   // klickar man på en sak står den kvar
+  const visa = (b) => {
+    k.querySelectorAll(".vald").forEach((x) => x.classList.remove("vald")); const ut = k.querySelector(".i-info");
+    if (!b) { ut.style.removeProperty("--q"); ut.innerHTML = priser; return; }
+    const g = bar.get(+b.dataset.p), [n, q, , il, rader] = V.sak[g[1]]; b.classList.add("vald"); ut.style.setProperty("--q", Q[q] || Q[1]);
+    ut.innerHTML = `<div><h3>${PLATS[+b.dataset.p]}</h3><strong>${siffror(n)}</strong>${il ? `<p>Item level ${il}</p>` : ""}${rader.map((r) => `<p>${esc(r)}</p>`).join("")}${g[2] ? `<p class="ench">${esc(g[2])}</p>` : ""}</div>`;
+  };
+  k.querySelectorAll(".i-sak:not([disabled])").forEach((b) => {
+    b.onpointerenter = (e) => { if (e.pointerType === "mouse") visa(b); }; b.onpointerleave = (e) => { if (e.pointerType === "mouse") visa(fast); };
+    b.onfocus = () => b.matches(":focus-visible") && visa(b); b.onclick = () => { fast = fast === b ? null : b; visa(fast); };
+  });
+}
+async function kliv(k, u) {
+  const delar = RUMMEN[k][2]; u = delar ? u || (k === rumNu ? delNu : Object.keys(delar).at(-1)) : "";   // den nyaste raiden först
+  if (k === rumNu && u === delNu) return;
+  rumNu = k; delNu = u; folkNu = samling(k, u); inspekt(-1); vitrin();
+  $("flikar").hidden = !delar; $("flikar").innerHTML = delar ? Object.entries(delar).map(([d, [t]]) => `<button type="button" role="tab" aria-selected="${d === u}" data-del="${d}">${esc(t)}</button>`).join("") : "";
+  document.querySelectorAll("#dorrar button").forEach((b) => { const ja = b.dataset.rum === k; b.setAttribute("aria-selected", ja); if (ja) b.parentElement.scrollTo({ left: b.offsetLeft - b.parentElement.offsetLeft - 40, behavior: "smooth" }); });
+  $("pall").hidden = true; $("rumvy").hidden = false; $("rumvy").classList.add("byter"); $("pallen").classList.add("inne"); $("dorrar").hidden = false; $("rumvantar").textContent = ""; $("ladda").style.setProperty("--klart", 0);
+  try {
+    hallen ||= (await (modulRum ||= import("./hallen/hallen_rum.js"))).hall($("rumscen"), { välj: inspekt, huvud: () => $("huvud").getBoundingClientRect().bottom - $("rumvy").getBoundingClientRect().top, laddar: (n, av) => {
+      $("ladda").style.setProperty("--klart", av ? n / av : 1);
+      if (n < av) return;
+      $("rumvy").classList.remove("byter"); $("rumvantar").textContent = av ? "Klicka på någon. Dra i sidled för att se dig om." : "";
+    } });
+    await hallen.gå(k, folkNu);
+  } catch (e) { console.warn(e); modulRum = null; rumNu = ""; $("pallen").classList.remove("inne"); $("dorrar").hidden = $("flikar").hidden = true; $("rumvy").hidden = true; $("pall").hidden = false; $("vack").innerHTML = STANGT; }
+}
+let modulRum = null; const STANGT = "<small>Rummen går inte att öppna i den här webbläsaren. Topplistorna och alla förstaplatser finns här nedanför.</small>";
+if (webgl) {
+  $("dorrar").innerHTML = Object.entries(RUMMEN).map(([k, [t]]) => `<button type="button" role="tab" aria-selected="false" data-rum="${k}">${t}</button>`).join("");
+  $("dorrar").addEventListener("click", (e) => { const b = e.target.closest("[data-rum]"); if (b) kliv(b.dataset.rum); });
+  $("flikar").addEventListener("click", (e) => { const b = e.target.closest("[data-del]"); if (b) kliv("raid", b.dataset.del); });
+  $("vackMb").textContent = H.mb; $("vack").querySelector("button").addEventListener("click", () => kliv("elden"));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("inspekt").hidden) hallen?.fokus(-1); });
+  // På datorn öppnas gläntan av sig själv. På mobilen väljer man själv, så att ingen surf går åt i onödan.
+  if (DATORN) setTimeout(() => rumNu || kliv("elden"));
+} else if (DATORN) { $("pallen").classList.remove("inne"); $("rumvy").hidden = true; $("pall").hidden = false; }
+if (!webgl) $("vack").innerHTML = STANGT;
+
+// ---------- nischen ----------
+const nisch = $("nisch"), stangNisch = () => { nischen?.stang(); nischen = null; };
+let omgang = 0;
+async function oppna(id) {
+  const f = F[id]; if (!f) return;
+  const nr = ++omgang; stangNisch();
+  if (!nisch.open) { $("ninfo").innerHTML = ""; nisch.showModal(); }
+  history.replaceState(null, "", `${location.pathname}#vem=${id}`);
+  const V = await vitrin(); if (nr !== omgang) return;
+  panel($("ninfo"), id, PRIS[id]?.[0][0], V, `<div class="i-fig">${img(id, false, false) || `<img class="i-klass" src="hallen/ikoner/${KLASSIKON[f[1]]}.jpg" alt="">`}</div>`);
+  nisch.scrollTop = 0;
+  if (!webgl || !DATORN || !f[5]) return;   // mobilen får bilden, så att ingen surf går åt i onödan
+  try {
+    const { scen } = await tredje(); if (nr !== omgang) return;
+    const ruta = $("ninfo").querySelector(".i-fig"), s = await scen(ruta, [id], [{ x: 0, h: 0, z: 0 }], { fov: 28, vrid: 4 });
+    if (nr !== omgang) { s.stang(); return; }
+    nischen = s; ruta.classList.add("i3d");
+  } catch (e) { console.warn(e); }
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (b) oppna(b.dataset.id); });
+nisch.querySelector(".stang").addEventListener("click", () => nisch.close());
+nisch.addEventListener("click", (e) => { if (e.target === nisch) nisch.close(); });
+nisch.addEventListener("close", () => { omgang++; stangNisch(); history.replaceState(null, "", location.pathname); });
+const vem = location.hash.match(/^#vem=(\d+)/); if (vem) oppna(vem[1]);
+else if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+</script>
+</body>
+</html>

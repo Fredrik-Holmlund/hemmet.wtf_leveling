@@ -35,7 +35,8 @@ const $ = (id) => document.getElementById(id);
 
 // Förhandsvisningen (scripts/build_demo.py) har påhittad historik: "nu" är då datans tidpunkt, inte dagens datum
 
-const DEMO_MODE = !!DATA.demo, NOW = () => (DEMO_MODE ? DATA.demo.now : Date.now());
+const DEMO_MODE = !!DATA.demo, NOW = () => (DEMO_MODE ? DATA.demo.now : DATA.fryst || Date.now());
+const FRYST = !!DATA.fryst;   // efter nyår: resan står som den gjorde när 2026 tog slut (build_hemmet.py, fryst_resa)
 
 const RECRUIT = !!DATA.recruit;   // rekryteringssidan: hero, FAQ och Flytta in; demon i en overlay
 
@@ -107,9 +108,18 @@ const byName = Object.fromEntries(members.map((m) => [m.name.toLowerCase(), m]))
 $("names").innerHTML = members.map((m) => `<option value="${esc(m.name)}">`).join("");
 
 if (DEMO_MODE) $("footData").hidden = true;
+else if (FRYST) $("footData").textContent = "Data från Blizzards API, sparad när 2026 tog slut.";
 
 else $("footData").textContent = `Data från Blizzards API för <${DATA.guild}> på ${DATA.realm}, hämtad ${DATA.generated}.`;
 
+if (FRYST) {
+  $("resanLede").textContent = "Från Goldshire Inn till Onyxia’s Lair, en ding i taget. Här står hela guilden kvar som den stod när 2026 tog slut. Tryck på play och se oss göra om alltihop.";
+  $("srcRoster").removeAttribute("title");
+  const g = $("grupp");   // gruppsöket behöver vem som är inne nu: det gör LFM bättre
+  g.firstElementChild.style.display = "none";
+  g.insertAdjacentHTML("beforeend", `<div class="wrap"><p class="eyebrow">Hitta en grupp</p><h2 class="d2">Vi letar grupp <span>i raidingen</span></h2>
+    <p class="lede">Mötesstenen har fått gå i pension. Numera hittar vi varandra i LFM.</p><p style="margin-top:22px"><a class="btn btn--primary" href="https://raiding.hemmet.wtf/#lfm">Till LFM</a></p></div>`);
+}
 if (DEMO_MODE) {
 
   // "vad som kommer"-texter, den säljande inledningen och märkningen
@@ -580,7 +590,7 @@ function drawBoard() {
     $("dayline").innerHTML = `<b>${fmtDate(RELEASE)} kl ${hhmm(cutAt(T))}</b> <span>Blizzards API var nere till kl <em>${hhmm(API_OPEN)}</em>, så de första timmarna gissar vi. Att det levlades är vi däremot säkra på.</span>`;
   } else if (LAST === 0) {
 
-    $("dayline").innerHTML = `<b>Idag</b> <span><em>${cnt(T, MAX)}</em> på max level och <em>${inn.length - cnt(T, MAX)}</em> på väg dit.</span>`;
+    $("dayline").innerHTML = `<b>${FRYST ? "Vid nyår" : "Idag"}</b> <span><em>${cnt(T, MAX)}</em> på max level och <em>${inn.length - cnt(T, MAX)}</em> på väg dit.</span>`;
 
   } else {
 
@@ -1176,7 +1186,7 @@ function useJourney(j) {
 
   const gen = new Date(DATA.generated.replace(" ", "T"));
 
-  $("srcRoster").textContent = DEMO_MODE ? "Förhandsvisning · exempeldata" : `Uppdaterad ${gen.toDateString() === new Date().toDateString() ? "" : `${fmtDate(gen)} `}${hhmm(gen)}`;
+  $("srcRoster").textContent = DEMO_MODE ? "Förhandsvisning · exempeldata" : FRYST ? "Så stod vi när 2026 tog slut" : `Uppdaterad ${gen.toDateString() === new Date().toDateString() ? "" : `${fmtDate(gen)} `}${hhmm(gen)}`;
 
   $("player").hidden = LAST === 0;
 
@@ -1202,7 +1212,7 @@ function setT(t, announce = false) {
 
   const at = new Date(Math.min(cutAt(T), NOW()));
 
-  $("dayLbl").innerHTML = T >= LAST ? `<b>${dLbl(LAST)}</b><span>idag</span>` : `<b>${fmtDate(at)}</b><span>kl ${hhmm(at)}</span>`;
+  $("dayLbl").innerHTML = T >= LAST ? `<b>${dLbl(LAST)}</b><span>${FRYST ? "nyår" : "idag"}</span>` : `<b>${fmtDate(at)}</b><span>kl ${hhmm(at)}</span>`;
 
   drawBoard(); drawAch(announce); lastT = T;
 
@@ -1600,7 +1610,7 @@ function drawNewbies() {
 
   }
 
-  $("growth").innerHTML = `<div class="growth__n">${n.at(-1)}</div><div class="growth__l">hemma idag${LAST > 0 ? `<small><b>+${fresh.length}</b> senaste veckan</small>` : ""}</div>${spark}`;
+  $("growth").innerHTML = `<div class="growth__n">${n.at(-1)}</div><div class="growth__l">hemma ${FRYST ? "vid nyår" : "idag"}${LAST > 0 ? `<small><b>+${fresh.length}</b> senaste veckan</small>` : ""}</div>${spark}`;
 
   $("newbies").innerHTML = fresh.length
 

@@ -392,6 +392,96 @@ def build_tour_map():
     return out
 
 
+def kompakt(members, history, av_index, ic_index, renders, ach_idx, slut=None):
+    """Medlemmarna och händelserna i sidans korta format. slut (ms): bara händelser före den tiden (den frysta resan)."""
+    out = []
+
+    for m in members:
+
+        s = m.get("stats") or {}
+
+        out.append({
+
+            "n": m["name"], "c": m["cls"], "r": m["race"], "g": m.get("gender"), "l": m["level"], "rk": m.get("rank"),
+
+            "ll": m.get("lastLogin"), "il": m.get("ilvl"), "hp": m.get("hp"), "hk": m.get("hk"), "pr": m.get("pvpRank"),
+
+            "t": m.get("title"), "ap": s.get("attack_power"), "sp": s.get("spell_power"),
+
+            "spec": m.get("spec"), "role": m.get("role"), "hl": m.get("heal"), "rd": m["id"] if m["id"] in renders else None,
+
+            "cr": max([v for v in (s.get("melee_crit"), s.get("ranged_crit"), s.get("spell_crit")) if v is not None], default=None),
+
+            "a": av_index.get(m["id"], -1),
+
+            "gear": [[g["slot"], g["name"], g["quality"], g.get("itemLevel"), ic_index.get(g.get("icon"), -1)]
+
+                     for g in sorted(m.get("gear", []), key=lambda g: g["slot"])],
+
+            "h": [(h.get(m["name"]) or {}).get("level") for h in history],
+            # Bedrifter: klara achievements (index → ms), yrken (namn → [skill, tak]), titlarnas statistik och antal Exalted
+            "fa": {ach_idx[n]: t for n, t in (m.get("ach") or {}).items() if n in ach_idx} if m.get("ach") is not None else None,
+            "pf": m.get("prof"), "st": [(m.get("stat") or {}).get(k, 0) for k in TITLE_STATS] if m.get("stat") is not None else None,
+            "ex": len(m["exalted"]) if m.get("exalted") is not None else None,
+
+        })
+
+    # Händelser: [tid, medlemsindex, typ, värde]  typ 0 level · 1 login · 2 logout (värde = inloggningen) · 3 hk · 4 rep (värde = faktionen) · 5 epic · 6 set (värde = namnet)
+
+    idx = {m["name"]: i for i, m in enumerate(members)}
+
+    kinds = {"level": 0, "login": 1, "logout": 2, "hk": 3, "rep": 4, "epic": 5, "set": 6}
+
+    events = []
+
+    log = SRC / "events.jsonl"
+
+    if log.exists():
+
+        for line in log.read_text(encoding="utf-8").splitlines():
+
+            e = json.loads(line)
+
+            if e["n"] in idx and (not slut or e["t"] < slut):
+
+                events.append([e["t"], idx[e["n"]], kinds[e["k"]], e.get("v", e.get("s")), e.get("xp")])
+
+    events.sort(key=lambda e: e[0])   # inloggningar och dings har egna tidsstämplar, så loggen är inte i ordning
+    return out, events
+
+
+def fryst_resa(payload, tpl_html, forever):
+    """Efter nyår: resan som den såg ut när 2026 tog slut. Medlemmarna, porträtten och bilderna är de som Wrapped låste
+    (data/hemmet/wrapped-2026/, läses bara), och historiken klipps vid årsskiftet. Bara ikonerna sparas här, en gång."""
+    import wrapped
+    låst, egen, ut = SRC / "wrapped-2026", SRC / "resan-2026", SITE / "resan-2026"
+    kar = {k[0]: k for k in json.loads((låst / "data.json").read_text(encoding="utf-8"))["k"]}
+    data = json.loads((låst / "members.json").read_text(encoding="utf-8"))
+    members = data["members"]
+    if not (egen / "icons.json").exists():
+        egen.mkdir(exist_ok=True)
+        icons = sorted({g["icon"] for m in members for g in m.get("gear", []) if g.get("icon") and (SRC / "icons" / f"{g['icon']}.jpg").exists()})
+        sprite([SRC / "icons" / f"{n}.jpg" for n in icons], IC, IC_COLS, egen / "icons.webp")
+        (egen / "icons.json").write_text(json.dumps(icons), encoding="utf-8")   # sist: den säger att kopian är hel
+    ic_index = {n: i for i, n in enumerate(json.loads((egen / "icons.json").read_text(encoding="utf-8")))}
+    ut.mkdir(exist_ok=True)
+    shutil.copy2(egen / "icons.webp", ut / "icons.webp")
+    snaps = sorted(p for p in (SRC / "snapshots").glob("*.json") if p.stem < "2027")
+    history = [json.loads(p.read_text(encoding="utf-8")) for p in snaps]
+    if (låst / "snapshot.json").exists():   # nyårsaftons egen bild skrivs över den första timmen på det nya året
+        history[-1] = json.loads((låst / "snapshot.json").read_text(encoding="utf-8"))
+    av = {m["id"]: kar[m["name"]][4] for m in members if m["name"] in kar}
+    renders = {m["id"] for m in members if m["name"] in kar and kar[m["name"]][5]}
+    out, events = kompakt(members, history, av, ic_index, renders, {a[0]: k for k, a in enumerate(forever["a"])}, wrapped.SLUT)
+    nu = int(datetime.datetime.strptime(data["generated"], "%Y-%m-%d %H:%M").replace(tzinfo=datetime.timezone.utc).timestamp() * 1000)
+    payload = {**payload, "generated": data["generated"], "dates": [p.stem for p in snaps], "events": events, "members": out, "fryst": nu}
+    html = tpl_html.replace("__DATA__", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
+    html = html.replace('"renders/"', '"wrapped/2026/renders/"')
+    html = html.replace('url("avatars.webp")', 'url("wrapped/2026/avatars.webp")').replace('url("icons.webp")', 'url("resan-2026/icons.webp")')
+    (SITE / "index.html").write_text(html, encoding="utf-8")
+    print(f"Resan: fryst vid nyår, {len(out)} medlemmar · {len(events)} händelser")
+
+
 def main():
 
     global SRC
@@ -502,59 +592,7 @@ def main():
 
     forever = build_forever()
     ach_idx = {a[0]: k for k, a in enumerate(forever["a"])} if forever else {}
-    out = []
-
-    for m in members:
-
-        s = m.get("stats") or {}
-
-        out.append({
-
-            "n": m["name"], "c": m["cls"], "r": m["race"], "g": m.get("gender"), "l": m["level"], "rk": m.get("rank"),
-
-            "ll": m.get("lastLogin"), "il": m.get("ilvl"), "hp": m.get("hp"), "hk": m.get("hk"), "pr": m.get("pvpRank"),
-
-            "t": m.get("title"), "ap": s.get("attack_power"), "sp": s.get("spell_power"),
-
-            "spec": m.get("spec"), "role": m.get("role"), "hl": m.get("heal"), "rd": m["id"] if m["id"] in renders else None,
-
-            "cr": max([v for v in (s.get("melee_crit"), s.get("ranged_crit"), s.get("spell_crit")) if v is not None], default=None),
-
-            "a": av_index.get(m["id"], -1),
-
-            "gear": [[g["slot"], g["name"], g["quality"], g.get("itemLevel"), ic_index.get(g.get("icon"), -1)]
-
-                     for g in sorted(m.get("gear", []), key=lambda g: g["slot"])],
-
-            "h": [(h.get(m["name"]) or {}).get("level") for h in history],
-            # Bedrifter: klara achievements (index → ms), yrken (namn → [skill, tak]), titlarnas statistik och antal Exalted
-            "fa": {ach_idx[n]: t for n, t in (m.get("ach") or {}).items() if n in ach_idx} if m.get("ach") is not None else None,
-            "pf": m.get("prof"), "st": [(m.get("stat") or {}).get(k, 0) for k in TITLE_STATS] if m.get("stat") is not None else None,
-            "ex": len(m["exalted"]) if m.get("exalted") is not None else None,
-
-        })
-
-    # Händelser: [tid, medlemsindex, typ, värde]  typ 0 level · 1 login · 2 logout (värde = inloggningen) · 3 hk · 4 rep (värde = faktionen) · 5 epic · 6 set (värde = namnet)
-
-    idx = {m["name"]: i for i, m in enumerate(members)}
-
-    kinds = {"level": 0, "login": 1, "logout": 2, "hk": 3, "rep": 4, "epic": 5, "set": 6}
-
-    events = []
-
-    log = SRC / "events.jsonl"
-
-    if log.exists():
-
-        for line in log.read_text(encoding="utf-8").splitlines():
-
-            e = json.loads(line)
-
-            if e["n"] in idx:
-
-                events.append([e["t"], idx[e["n"]], kinds[e["k"]], e.get("v", e.get("s")), e.get("xp")])
-
-    events.sort(key=lambda e: e[0])   # inloggningar och dings har egna tidsstämplar, så loggen är inte i ordning
+    out, events = kompakt(members, history, av_index, ic_index, renders, ach_idx)
     payload = {
 
         "guild": data["guild"], "realm": data["realm"], "generated": data["generated"], "dates": dates, "events": events,
@@ -663,6 +701,12 @@ def main():
         # HEMMET 2026 Wrapped (resan.hemmet.wtf/wrapped/): guildens år och varje karaktärs, fryses vid nyår
         import wrapped
         wrapped.build(SRC, av_index, renders, {"size": AV, "cols": AV_COLS}, karta=forever.get("map"))
+        # Resan fryses samtidigt som Wrapped. Bedrifter ovan byggs vidare av den färska datan
+        if (SRC / "wrapped-2026" / "data.json").exists():
+            try:
+                fryst_resa(payload, tpl.replace("__APP__", app), forever)
+            except Exception as e:  # noqa: BLE001   då ligger den levande resan kvar: hämtningen får aldrig stanna av det här
+                print(f"::warning::Resan kunde inte frysas: {e!r}")
 
     print(f"{len(members)} medlemmar · {len(avatars)} porträtt · {len(icons)} ikoner · {len(dates)} snapshots · "
 

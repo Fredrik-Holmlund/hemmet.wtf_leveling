@@ -14,8 +14,8 @@
   // [text, adress inom sajten, data-nav för sidor som byter vy utan sidladdning]
   const MENY = [
     { namn: "Hem", sajt: "hem", hem: true },
-    { namn: "Resan", sajt: "resan", under: [["Levelingresan", "#resan"], ["Achievements", "#bedrifter"], ["Bedrifter", "bedrifter/"],
-      ["Statistik", "#statistik"], ["Topplistor", "#topp"], ["Grupp", "#grupp"], ["Jämför", "#jamfor"]] },
+    { namn: "Hallen", sajt: "resan", del: "hallen/", under: [["Hall of Fame", "hallen/"], ["Bedrifter", "bedrifter/"], ["Levelingresan", "./#resan"],
+      ["Wrapped 2026", "wrapped/"]] },
     { namn: "Raiding", sajt: "raiding", under: [["Översikt", "#start", "start"], ["Raidgrupper", "#raidgrupper", "raidgrupper"],
       ["LFM", "#lfm", "lfm"], ["Kalender", "#kalender", "kalender"], ["Roller &amp; ansvar", "#roller", "roller"]] },
     { namn: "Professions", sajt: "yrken" },
@@ -43,7 +43,7 @@
     const till = s => pa ? s : adr(m.sajt) + s;
     if (!m.under) return `<a class="hm-top${m.hem ? " hm-hem" : ""}" href="${pa && m.del ? m.del : adr(m.sajt) + (m.del ?? "")}"${pa && !m.del ? ' aria-current="true"' : ""}>${m.namn}</a>`;
     return `<div class="hm-drop${pa ? " hm-drop--har" : ""}">
-      <a class="hm-top" href="${pa ? m.under[0][1] : adr(m.sajt)}"${pa ? ' aria-current="true"' : ""}>${m.namn}${pil}</a>
+      <a class="hm-top" href="${pa ? m.under[0][1] : adr(m.sajt) + (m.del ?? "")}"${pa ? ' aria-current="true"' : ""}>${m.namn}${pil}</a>
       <div class="hm-panel"><div class="hm-lista">${m.under.map(([t, h, v]) =>
         `<a href="${till(h)}"${pa && v ? ` data-nav="${v}"` : ""}>${t}</a>`).join("")}</div></div>
     </div>`;

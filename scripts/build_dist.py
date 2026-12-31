@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE, DIST = ROOT / "hemmet", ROOT / "dist"
 
 FILES = ["index.html", "meny.js", "404.html", "avatars.webp", "icons.webp", "hero.webp"]
-DIRS = ["ach", "zones", "renders", "bedrifter", "wrapped"]
+DIRS = ["ach", "zones", "renders", "bedrifter", "wrapped", "hallen", "resan-2026"]
 
 HTACCESS = """# HEMMET — inställningar för Apache-webbhotell
 
@@ -46,7 +46,7 @@ def main():
         if (SITE / f).exists():   # hero.webp finns bara om det ligger en bild i assets/raw/hero/
             shutil.copy2(SITE / f, DIST / f)
     for d in DIRS:
-        if (SITE / d).exists():   # bedrifter/ och wrapped/ byggs bara för Forever
+        if (SITE / d).exists():   # bedrifter/, wrapped/ och hallen/ byggs bara för Forever, resan-2026/ efter nyår
             shutil.copytree(SITE / d, DIST / d)
     (DIST / ".htaccess").write_text(HTACCESS, encoding="utf-8")
     files = [p for p in DIST.rglob("*") if p.is_file()]

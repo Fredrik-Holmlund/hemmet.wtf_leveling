@@ -82,9 +82,17 @@ jobs:
           gh cache list --key bilder- --sort created_at --order desc --limit 1000 --json id -q '.[3:][].id' | xargs -r -n1 gh cache delete
 
       - name: Bygg
-        run: |
-          python scripts/build_hemmet.py --src "$OUT"
-          python scripts/build_dist.py
+        run: python scripts/build_hemmet.py --src "$OUT"
+
+      # Hall of Fame: för in nya förstaplatser i liggaren (hallen.json) och bygger sidan. Fallerar den sparas datan ändå
+      # nedan, men sidan publiceras inte: då ligger den förra kvar i stället för att hallen försvinner
+      - name: Hallen
+        id: hallen
+        continue-on-error: true
+        run: python scripts/hallen.py --src "$OUT"
+
+      - name: Samla sidan
+        run: python scripts/build_dist.py
 
       # Underlaget till veckobrevet. Får inte stoppa sidan om den fallerar
       - name: Veckan
@@ -97,10 +105,18 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add "$OUT/members.json" "$OUT/items.json" "$OUT/state.json" "$OUT/events.jsonl" "$OUT/snapshots"
           if [ -d "$OUT/wrapped-2026" ]; then git add "$OUT/wrapped-2026"; fi
+          if [ -d "$OUT/resan-2026" ]; then git add "$OUT/resan-2026"; fi
+          if [ -f "$OUT/hallen.json" ]; then git add "$OUT/hallen.json" "$OUT/hallen"; fi
           if git diff --cached --quiet; then echo "Inget nytt"; exit 0; fi
           git commit -m "Hämtning $(date -u +'%Y-%m-%d %H:%M') UTC"
           git pull --rebase --autostash   # bygget ändrar filer i hemmet/ som inte ska med
           git push
+
+      - name: Stoppa om hallen inte gick att bygga
+        if: steps.hallen.outcome == 'failure'
+        run: |
+          echo "::error::Hall of Fame gick inte att bygga, se steget Hallen. Datan är sparad, sidan publiceras inte."
+          exit 1
 
       - name: Sidan till GitHub Pages
         uses: actions/upload-pages-artifact@v3

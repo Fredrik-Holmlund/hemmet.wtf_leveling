@@ -77,6 +77,49 @@ Bygget beskär dem med **samma skala räknat från fötterna** (`RENDER_REF`), s
 **Robusthet.** Alla anrop görs om upp till fyra gånger vid timeout eller avbrutet svar, även inloggningen.
 En karaktär som inte svarar hoppas över i stället för att fälla körningen. Loggen ligger i `data/hc/hamtning.log`.
 
+## Hall of Fame
+
+`/hallen/` byggs av `scripts/hallen.py` ur `hemmet/hallen.template.html`, `hemmet/hallen3d.js` (figurerna) och `hemmet/hallen_rum.js` (rummen), vid varje hämtning efter `build_hemmet.py`.
+
+- **Liggaren** `data/hemmet/hallen.json` minns varje förstaplats. Rader läggs till men tas aldrig bort.
+  På sidan syns bara de som bor i guilden: flyttar någon ut går platsen till nästa, och tillbaka om de kommer hem igen.
+  `--lista` skriver ut den, `--fran-git` räknar om den ur hela git-historiken.
+- **Vem som var först:** karaktären ska ha bott i HEMMET när det hände, precis som i Förstafemman i Wrapped. Därför kan hallen skilja sig från Bedrifter.
+- **Alts:** achievements gäller hela kontot. En karaktär räknas bara med eget bevis: skill, HKs, rykte eller boss-kills i statistiken inom 36 timmar.
+  För zoner krävs en tid med sekunder, alts får bara hela minuten.
+- **Levels:** bara 25, 45 och 60, där Blizzard har exakta tider. Level 10 räknas aldrig.
+- **Achievements** (`TAGNA` och `ATT_TA` i mallen) samlar allt på ett ställe: förstaplatserna, våra egna mål (`MÅL`), exalted som ingen har (`EXALTED`) och det vi gör ihop (`GEMENSAMT`) i `hallen.py`.
+  Målen mäts i spelstatistiken och har trappsteg: när ett är taget visas nästa. Ändra aldrig ett steg som finns, lägg till ett nytt sist. Tiden är när hämtningen såg det (`mål:` i `plats`, `gemensamt` i liggaren).
+  De gemensamma stegen är satta ur takten 10-31 december 2026, så att det första tar ungefär tre månader. Bossarna räknas i personkills: 20 som fäller The Wild King ihop är 20.
+  Umbrinoth saknas i Blizzards statistik och hämtas från racet på raidingsidan (`hämta_umbrinoth()`), som bara har varje teams första kill. Går det inte att nå gäller det senaste i liggaren.
+  `sedda` i liggaren minns vad var och en hade klarat vid första mätningen, så den som flyttar in med allt klart tar inget. Ikonerna ligger i `data/forever/hallen-ikoner/`, hämtade ur spelets filer.
+- **Character pane** (`panel()`) är samma i rummen och när man klickar på ett namn i listorna (`oppna()`, en dialog). Alla i guilden finns i `vitrin.json`, men liggaren sparar bara dem som står i hallen.
+- **Bilderna** sparas i `data/hemmet/hallen/` när platsen tas. **Statyerna** ligger i `assets/hallen/` och laddas först när någon kliver in i ett rum. På datorn öppnas Levelingresan av sig själv, på mobilen väljer man.
+  De packas lokalt med `prototyp/hallen/statyer/packa_hallen.py`. Den som saknar staty visas med bild.
+- **Rummen** (Levelingresan, Raiding, Gear, Professions, PvP, Exploration) fylls av `RUMMEN` i mallen. Nya förstaplatser ställer sig själva på plats.
+  Ljus, mark och möbler per rum står i `RUM` och `möblera()` i `hallen_rum.js`. Möblerna i `assets/hallen/mobler/` packas lokalt med `prototyp/hallen/statyer/packa_rum.py`.
+  Alla står i ring runt HEMMETs emblem (`platser()`) och kameran åker sakta runt. Emblemet (`emblem()`, format ur `assets/hallen/sigill.svg`) är mörk sten där bara kanterna och sprickorna lyser, inte metall. Allt ljus följer `puls()`: emblemet, golvet, guldringen och lavan. Var nionde sekund slår det till med en dubbel duns (`duns()`), och ljusvågor går ut över scenen. Axlar och vapen har spelets egen storlek och vinkel per ras och kön (`skala` och `vrid` i `kroppar/*.json`, från `kropp.py`). Rummen ligger i mörker runt en rund scen, och möbler som hamnar mellan kameran och scenen löses upp (`undan()`). Kameran backar tills hela scenen får plats under rubriken (`hem()`).
+  Klickar man på någon släcks rummet (`släck()`) och figuren står ensam med sin gear, sina siffror och förstaplatser (`inspekt()` i mallen). Underlaget är `vitrin` i `hallen.json`: den som flyttar ut behåller det sista. Föremålens text sparas i `items.json` när gearen hämtas, äldre föremål ligger i `data/forever/foremal.json` (`scripts/foremal_static.py`).
+- **Levelingresan** visar bara den första i varje klass. De fem första till level 60 står i Racet till 60 och bland achievements. På mobilen laddas rummen först när man trycker på knappen (`#pall`).
+- **Rummet och topplistorna** beter sig som två sidor: stannar man mitt emellan glider skrollen vidare (`glid()`).
+- **Raiding** har en flik per raid, och bara guildens egna grupper räknas. Den som var där först med en pug står kvar i liggaren men visas inte.
+  En ny raid läggs till sist i `RAIDS` och `RAIDNAMN` i `hallen.py`, och fliken dyker upp när guilden har klarat den.
+- **Gear** visar den första epicen, det första hela setet, den första i varje dungeon-set (`dset:` i `plats`), Field Marshal-setet och så småningom legendaryn.
+- **PvP** visar rankerna, den första Field Marshal i varje klass, PvP-ryktena och rekorden (`PVPREK`). Rekorden kan byta ägare och räknar hela karaktärens tid, även före HEMMET.
+- **Topplistorna** under rummen (`TOPP` och `topplistor()` i `hallen.py`) har samma kategorier som rummen, utom Gear och plus Hemmaliv: den här veckan, förra veckan och genom tiderna.
+  Veckan börjar natten till onsdag (midnatt UTC) och är skillnaden mellan två dagssnapshots. Den som kommer med mitt i veckan räknas från nästa.
+  Den valda listan ritas som ett race (`spring()` i mallen, linjerna från Wrapped) där ansiktena följer med längst fram. En slumpad lista öppnas först (`slumpad()`). Kategori, lista och period väljs ovanför racet, och `hojd()` ger racet den höjd som är kvar, så att allt ryms på en skärm.
+  Massmördaren räknar kills som ger XP (`med_xp()`: Blizzards rad för XP eller honor, minus honorable kills). Honor ligger i Krigsherren under PvP. Den prickade linjen är förra veckans etta.
+- **Priests som dör två gånger:** med Spirit of Redemption räknar Blizzard varje död dubbelt, så ökningarna blir jämna tal. `änglar()` halverar dödsfallen i dungeons, raids och battlegrounds de dagarna.
+  Hämtningen sparar talangen som `sor` i `members.json`, och liggaren minns vilka som har haft den. Gäller bara Hall of Fame, inte veckobrevet, Bedrifter eller Wrapped.
+- **Utseendet** kommer från Blizzards API. Den som har gömt hjälmen i spelet bär föremålet 134110 och står barhuvad här med. Guildens tabard får alltid HEMMETs vapen, eftersom API:ets `guild_crest` ofta är skräp.
+- Går hallen inte att bygga sparas datan ändå, men sidan publiceras inte och den förra ligger kvar.
+
+### Resan fryses vid nyår
+
+När Wrapped har låst 2026 bygger `fryst_resa()` i `build_hemmet.py` startsidan av den låsta datan, historiken fram till årsskiftet och ikonerna i `data/hemmet/resan-2026/`.
+Den läser bara från `wrapped-2026/`. Adressen är densamma, så gamla länkar fungerar. Bedrifter fortsätter uppdateras.
+
 ## HEMMET 2026 Wrapped
 
 `/wrapped/` byggs av `scripts/wrapped.py` (från `build_hemmet.py`) ur `hemmet/wrapped.template.html`. Bakgrunderna ligger i `assets/raw/wrapped/`, se README där.

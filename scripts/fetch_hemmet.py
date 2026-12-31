@@ -156,7 +156,7 @@ def download(url, dest, max_age_h=None, changed=False):
 
 
 # Fälten som bara kan ändras när karaktären är inloggad: återanvänds från förra körningen om inget hänt
-REUSE = ("active", "stat", "ach", "prof", "hp", "power", "powerType", "stats", "hk", "pvpRank", "gear", "sets", "heal", "spec", "role", "exalted", "avatar", "renderUrl")
+REUSE = ("active", "stat", "ach", "prof", "hp", "power", "powerType", "stats", "hk", "pvpRank", "gear", "sets", "heal", "spec", "sor", "role", "exalted", "avatar", "renderUrl")
 FRUSNA = ("Need rolls made on loot", "Greed rolls made on loot")   # försvann ur API:ets statistik 2026-11-17, se fetch()
 REFRESH_H = 24   # oförändrade hämtas ändå helt efter 24–48 h (förskjutet per karaktär så att det sprids ut)
 # Ett öppet pass hämtas helt varje körning, så att en utloggning som bara ändrar HKs märks. Pass där
@@ -259,7 +259,9 @@ def fetch_member(entry, prev=None, open_session=False):
     m["gear"] = [{
         "slot": SLOTS.get(i["slot"]["type"]), "id": i["item"]["id"], "name": i.get("name"),
         "quality": QUALITY.get((i.get("quality") or {}).get("type"), 1),
+        **({"ench": e} if (e := enchant(i)) else {}),
     } for i in equip.get("equipped_items", []) if i["slot"]["type"] in SLOTS]
+    TEXT.update({str(i["item"]["id"]): item_text(i) for i in equip.get("equipped_items", [])})
     # Kompletta set: alla delar på sig. Minst fem delar, så att par som två matchande vapen inte räknas
     m["sets"] = sorted(s["item_set"]["name"] for s in equip.get("equipped_item_sets", [])
                        if len(s.get("items", [])) >= SET_MIN and all(i.get("is_equipped") for i in s["items"]))
@@ -275,6 +277,9 @@ def fetch_member(entry, prev=None, open_session=False):
     trees = sorted(active.get("specializations", []), key=lambda s: -(s.get("spent_points") or 0))
     m["spec"] = trees[0]["specialization_name"] if trees and trees[0].get("spent_points") else None
     m["role"] = ROLES.get(m["spec"], "dps")
+    if m["cls"] == "priest" and specs:   # Spirit of Redemption i någon av uppsättningarna: Blizzard räknar varje död två gånger (se änglar() i hallen.py)
+        m["sor"] = any((t.get("talent") or {}).get("name") == "Spirit of Redemption" for g in specs.get("specialization_groups", [])
+                       for s in g.get("specializations", []) for t in s.get("talents", []))
     # Rykten: vilka faktioner karaktären är Exalted med (Classic-API:t har inga yrken, men rykten)
     reps = get(base + "/reputations")
     m["exalted"] = None if reps is None else sorted(
@@ -314,6 +319,24 @@ def fetch_renders(members):
         if int(f.stem) not in wanted:
             f.unlink()
     print(f"{ok} helkroppsbilder")
+
+
+def enchant(i):
+    """Permanenta enchanten på ett föremål, som spelet skriver den."""
+    return next((e["display_string"].removeprefix("Enchanted: ") for e in i.get("enchantments") or []
+                 if (e.get("enchantment_slot") or {}).get("type") == "PERMANENT" and e.get("display_string")), None)
+
+
+TEXT = {}   # item-id → raderna i tooltipen, ur karaktärernas utrustning (föremålets egen adress ger ofta 404)
+
+
+def item_text(p):
+    """Raderna i föremålets tooltip: skada, armor, stats och effekter. Visas i hallen."""
+    w = p.get("weapon") or {}
+    return [r for r in [(w.get("damage") or {}).get("display_string"), (w.get("dps") or {}).get("display_string"),
+                        ((p.get("armor") or {}).get("display") or {}).get("display_string"),
+                        *(((s.get("display") or {}).get("display_string")) for s in p.get("stats") or []),
+                        *(s.get("description") for s in p.get("spells") or [])] if r]
 
 
 def item_info(ids, cache):
@@ -412,6 +435,9 @@ def main():
     cache_file = OUT / "items.json"
     cache = json.loads(cache_file.read_text(encoding="utf-8")) if cache_file.exists() else {}
     cache = item_info({g["id"] for m in with_profile for g in m["gear"]}, cache)
+    for i, rader in TEXT.items():
+        if i in cache:
+            cache[i]["text"] = rader
     cache_file.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
     for m in with_profile:
         for g in m["gear"]:
