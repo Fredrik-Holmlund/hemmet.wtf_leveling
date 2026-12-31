@@ -1,6 +1,6 @@
 # HEMMET – levelingresan (för AI-assistenter)
 
-Guildsida för WoW Forever med data från Blizzards API. Ska ligga på https://resan.hemmet.wtf.
+Guildsida för WoW Forever med data från Blizzards API. Ska ligga på https://hallen.hemmet.wtf.
 `README.md` är den fullständiga beskrivningen (arkitektur, datan, formspråket, DEMO, publicering): läs den
 först och läs avsnittet Formspråket före alla designändringar. Den här filen tar bara det som README inte säger.
 
@@ -17,7 +17,7 @@ först och läs avsnittet Formspråket före alla designändringar. Den här fil
 
 | Repo | Vad | Adress |
 |---|---|---|
-| `hemmet.wtf_leveling` (det här) | levelingsidan, hämtning, API-vakt | resan.hemmet.wtf |
+| `hemmet.wtf_leveling` (det här) | levelingsidan, hämtning, API-vakt | hallen.hemmet.wtf |
 | `hemmet_prerelease` | rekrytering och `/raiding`, publiceras med `scripts/publicera_prerelease.py` | hemmet.wtf |
 | `hemmet.wtf` | kommande huvudsajt, tar över domänen när den är klar | |
 | `Hemmet_test` | det gamla repot, stängs av när det här har gått stabilt | |
@@ -34,11 +34,11 @@ först och läs avsnittet Formspråket före alla designändringar. Den här fil
   Karaktärerna öppnade kl. 02:46 den 5 november (profil, achievements, yrken, quests, reputations; inte character-media). Karaktären länkar till guilden som `/data/wow/guild/hemmet`, och rostern öppnade 04:34 (77 medlemmar). character-media gav fortfarande 404, så porträtten saknas.
   `fetch_hemmet.py` klarar Forever: med `NS=forever` (eller när `forever` hittas automatiskt) används adresser utan realm, och namnet är för- och efternamn (`full_name`), eftersom samma förnamn finns många gånger. För HEMMET: `GUILD=HEMMET`, `NS=forever`, `OUT=data/hemmet` (`REALM` används inte).
 - **cron-job.org startar hämtningen** var 30:e minut via GitHubs API, med en token som bara får starta Actions i det här repot och som har ett utgångsdatum. Stannar körningarna: kolla först om token gått ut. GitHubs eget schema är för opålitligt och används bara av API-vakten.
-- **Bedrifter** (`resan.hemmet.wtf/bedrifter/`) är samma sida som resan med `data-page="bedrifter"` och `<base href="../">`, byggd av `build_hemmet.py`. Den visar titlar ur spelstatistiken (`stat`), Forevers achievements med Blizzards datum (`ach`), Turisterna och yrkena (`prof`).
+- **Bedrifter** (`hallen.hemmet.wtf/bedrifter/`) är samma sida som resan med `data-page="bedrifter"` och `<base href="../">`, byggd av `build_hemmet.py`. Den visar titlar ur spelstatistiken (`stat`), Forevers achievements med Blizzards datum (`ach`), Turisterna och yrkena (`prof`).
   Achievement-listan och ikonerna hämtas för hand med `scripts/ach_static.py` till `data/forever/` (ändras bara med en patch).
   Turisternas karta kommer från spelet via wow.export: `assets/raw/worldmap/` (kontinenternas 12 bitar, zonernas `*highlight.png`, `UiMap.csv` och `UiMapAssignment.csv`). Markeringsbilden täcker zonkartans ruta i bredd men bara 668/1002 av höjden. Riverglades finns inte på kontinentkartan och visas bara bland rutorna. Flaggan är spelets `guildflagtest`-modell med HEMMET:s logga (`assets/raw/world/guildflag/`).
-- **Hall of Fame** (`resan.hemmet.wtf/hallen/`): reglerna står i README. Ta aldrig bort rader ur `data/hemmet/hallen.json`. Tier 1-seten finns inte i Forevers data, så "första hela Tier 1" går inte att mäta.
-- **Veckobrevet** skrivs här i chatten varje vecka och skickas av användaren i Discord. Underlaget är `dist/veckan.txt` (`python scripts/veckan.py --src data/hemmet`, publiceras också på resan.hemmet.wtf/veckan.txt).
+- **Hall of Fame** (`hallen.hemmet.wtf/hallen/`): reglerna står i README. Ta aldrig bort rader ur `data/hemmet/hallen.json`. Tier 1-seten finns inte i Forevers data, så "första hela Tier 1" går inte att mäta.
+- **Veckobrevet** skrivs här i chatten varje vecka och skickas av användaren i Discord. Underlaget är `dist/veckan.txt` (`python scripts/veckan.py --src data/hemmet`, publiceras också på hallen.hemmet.wtf/veckan.txt).
   Skickade brev sparas i `data/hemmet/veckobrev/<datum>.md`, i den version som faktiskt skickades. Nästa brev börjar med en recap och jämför mot förra.
   **Taggar:** `python scripts/taggar.py` skriver `data/hemmet/veckobrev/taggar.local.txt` (ignoreras av git) med `Namn <@discord-id>` för dem i veckan.txt som har kört `/verify`. Skriv dem som `<@id>` i brevet, så blir de riktiga omnämnanden. Det kräver `VECKOBREV_NYCKEL` i `.env` (nyckeln i raiding-databasens Vault, se `veckobrev_taggar` i hemmet.wtf_raiding). Discord-id:n får aldrig hamna i repot eller på sidan.
 - **Re-run i Actions kör den gamla committen.** Använd "Run workflow" för att testa nyare kod.

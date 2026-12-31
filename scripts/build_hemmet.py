@@ -698,7 +698,7 @@ def main():
         sub = html.replace('<meta charset="utf-8">', '<html lang="sv" data-page="bedrifter">\n<meta charset="utf-8">\n<base href="../">', 1)
         sub = sub.replace("<title>HEMMET</title>", "<title>HEMMET · Bedrifter</title>", 1)
         (SITE / "bedrifter" / "index.html").write_text(sub, encoding="utf-8")
-        # HEMMET 2026 Wrapped (resan.hemmet.wtf/wrapped/): guildens år och varje karaktärs, fryses vid nyår
+        # HEMMET 2026 Wrapped (hallen.hemmet.wtf/wrapped/): guildens år och varje karaktärs, fryses vid nyår
         import wrapped
         wrapped.build(SRC, av_index, renders, {"size": AV, "cols": AV_COLS}, karta=forever.get("map"))
         # Resan fryses samtidigt som Wrapped. Bedrifter ovan byggs vidare av den färska datan

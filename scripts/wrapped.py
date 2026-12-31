@@ -1,5 +1,5 @@
 """
-HEMMET 2026 Wrapped: guildens år kort för kort, och varje karaktärs eget år (resan.hemmet.wtf/wrapped/).
+HEMMET 2026 Wrapped: guildens år kort för kort, och varje karaktärs eget år (hallen.hemmet.wtf/wrapped/).
 
 Byggs av build_hemmet.py vid varje körning fram till nyår och låses sedan, i två steg:
 1. Innan årets första hämtning sparar "--frys" medlemmarna och ögonblicksbilden som de såg ut sist under 2026.
@@ -375,10 +375,10 @@ def lana():
     från Blizzard (till data/hemmet/renders/, samma ställe som hämtningen använder, beskurna som i build_hemmet)."""
     import build_hemmet as bh
     hamta = lambda u: urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "guildsite-dev"}), timeout=60).read()
-    html = hamta("https://resan.hemmet.wtf/").decode("utf-8")
+    html = hamta("https://hallen.hemmet.wtf/").decode("utf-8")
     rad = next(r for r in html.splitlines() if r.startswith("const DATA = "))
     data = json.loads(rad[len("const DATA = "):].rstrip().rstrip(";"))
-    (SITE / "avatars.webp").write_bytes(hamta("https://resan.hemmet.wtf/avatars.webp"))
+    (SITE / "avatars.webp").write_bytes(hamta("https://hallen.hemmet.wtf/avatars.webp"))
     m = json.loads((ROOT / "data" / "hemmet" / "members.json").read_text(encoding="utf-8"))["members"]
     ids = {x["name"]: x["id"] for x in m}
     av = {ids[x["n"]]: x["a"] for x in data["members"] if x["n"] in ids}
@@ -412,7 +412,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", default="data/hemmet")
-    ap.add_argument("--lana", action="store_true", help="låna porträtt från resan.hemmet.wtf och helkroppsbilder från Blizzard")
+    ap.add_argument("--lana", action="store_true", help="låna porträtt från hallen.hemmet.wtf och helkroppsbilder från Blizzard")
     ap.add_argument("--frys", action="store_true", help="körs före hämtningen: spara 2026 års sista data (gör inget före nyår)")
     args = ap.parse_args()
     if args.frys:

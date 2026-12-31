@@ -300,7 +300,7 @@ BOARDS = [lambda m: m.get("ilvl"), lambda m: m.get("hk"), lambda m: m.get("pvpRa
 
 
 def fetch_renders(members):
-    """Helkroppsbilder för alla, till pallarna och Wrapped (resan.hemmet.wtf/wrapped/). De som kan hamna på en pall
+    """Helkroppsbilder för alla, till pallarna och Wrapped (hallen.hemmet.wtf/wrapped/). De som kan hamna på en pall
     kollas varje körning, så att ny gear syns direkt. Övriga hämtas om när bilden är en vecka gammal."""
     out = OUT / "renders"
     out.mkdir(exist_ok=True)

@@ -22,6 +22,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache")
+        self.send_header("Access-Control-Allow-Origin", "*")   # som GitHub Pages: hemmet.wtf hämtar skylt.json härifrån
         super().end_headers()
 
     def log_message(self, fmt, *args):

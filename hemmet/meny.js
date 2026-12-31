@@ -8,7 +8,7 @@
 (() => {
   // sajten → [adress, port lokalt]
   const SAJTER = {
-    hem: ["hemmet.wtf", 5177], resan: ["resan.hemmet.wtf", 5173], raiding: ["raiding.hemmet.wtf", 5174],
+    hem: ["hemmet.wtf", 5177], resan: ["hallen.hemmet.wtf", 5173], raiding: ["raiding.hemmet.wtf", 5174],
     yrken: ["yrken.hemmet.wtf", 5181], butik: ["butik.hemmet.wtf", 5176], apply: ["apply.hemmet.wtf", 5178],
   };
   // [text, adress inom sajten, data-nav för sidor som byter vy utan sidladdning]

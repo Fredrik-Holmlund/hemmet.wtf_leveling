@@ -1,5 +1,5 @@
 """
-Hall of Fame (resan.hemmet.wtf/hallen/): vem i HEMMET som var först med vad, och de tomma socklarna.
+Hall of Fame (hallen.hemmet.wtf/hallen/): vem i HEMMET som var först med vad, och de tomma socklarna.
 
   python scripts/hallen.py --src data/hemmet            varje körning: uppdaterar liggaren och bygger hemmet/hallen/
   python scripts/hallen.py --src data/hemmet --fran-git  en gång: bygger liggaren ur alla gamla hämtningar i git
@@ -178,19 +178,40 @@ GEMENSAMT = {
 # Umbrinoth finns inte i Blizzards statistik. Racet på raidingsidan har varje teams första kill, ur Warcraft Logs (publik adress och nyckel)
 RACET = "https://dlpzoncjgsegjjkumomo.supabase.co/rest/v1/rpc/race"
 RACETNYCKEL = "sb_publishable_BdIzPi--BqPDexiVqF4BSw_wdxA7wXN"
+BARROW = [3483, 3484, 3485, 3486, 3487, 3489, 3490, 3491]   # Barrow Deeps utan den dolda bossen, samma som racet på raiding-sidan
 
 
-def hämta_umbrinoth(L):
+def hämta_racet(L):
     """Går det inte att nå racet gäller det vi såg senast."""
     try:
         req = urllib.request.Request(RACET, data=b"{}", headers={"apikey": RACETNYCKEL, "Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=10) as svar:
-            team = [(t["namn"], b) for t in json.load(svar)["team"] if (b := t["bossar"].get("3488"))]
+            alla = json.load(svar)["team"]
+        team = [(t["namn"], b) for t in alla if (b := t["bossar"].get("3488"))]
     except (OSError, ValueError, KeyError, TypeError) as e:
         print(f"Racet gick inte att hämta: {e}")
         return
     kvar = sorted((b["bast"], n) for n, b in team if b.get("bast") is not None and not b.get("kill"))
     L["umbrinoth"] = {"kills": sum(bool(b.get("kill")) for _, b in team), "bäst": kvar[0] if kvar else None}
+
+
+def hämta_raidgrupper(L):
+    """Antal ur raiding-sidans öppna lista, till skylten på hemmet.wtf. Går den inte att nå gäller det vi såg senast."""
+    bas, hdr = RACET.split("rpc/")[0], {"apikey": RACETNYCKEL, "Content-Type": "application/json"}
+
+    def fråga(väg, data=None):
+        with urllib.request.urlopen(urllib.request.Request(bas + väg, data=data, headers=hdr), timeout=10) as svar:
+            return json.load(svar)
+
+    try:
+        g = fråga("groups?select=size,signup,raid_days&status=eq.active")
+        snabbast = fråga("rpc/speedruns", json.dumps({"raid_size": 10, "bosses": BARROW}).encode())
+        L["raidgrupper"] = {"grupper": len(g), "oppna": sum(x["signup"] != "full" for x in g),
+                            "tio": sum(x["size"] == 10 and bool(x["raid_days"]) for x in g),   # med fast dag, alltså varje vecka
+                            "dagar": len({d for x in g for d in x["raid_days"] or []}),
+                            "barrowmin": min((r["tid"] for r in snabbast), default=0) // 60}
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print(f"Raidgrupperna gick inte att hämta: {e}")
 
 
 def mått(m, rad):
@@ -939,6 +960,28 @@ def bygg(src, L, h, ach, klädda, members, alla=()):
     return data
 
 
+def skylt(src, L, members, h):
+    """Siffrorna till förstasidan på hemmet.wtf, som hämtar dem härifrån. Inga namn, bara antal."""
+    ut, dygn, idag = SITE / "hallen", 86_400_000, datetime.datetime.fromtimestamp(h.nu / 1000, datetime.timezone.utc).date()
+    f = next((f for f in sorted((src / "snapshots").glob("*.json"), reverse=True) if f.stem <= (idag - datetime.timedelta(days=7)).isoformat()), None)
+    förr = {n: s.get("stat") or {} for n, s in läs(f).items()} if f else {}
+
+    def veckan(rad):
+        """Senaste sju dagarna, för dem som var med då. En rad som saknas i den gamla bilden går inte att jämföra."""
+        return int(sum(max(0, stat(m, rad) - förr[m["name"]][rad]) for m in members if rad in förr.get(m["name"], {})))
+
+    har = lambda rad: sum(stat(m, rad) > 0 for m in members)
+    summa = lambda rad: int(sum(stat(m, rad) for m in members))
+    x = {"nu": h.nu, "folk": len(members), "sextio": sum(m["level"] >= 60 for m in members),
+         "dygn": sum((m.get("lastLogin") or 0) > h.nu - dygn for m in members),
+         "gm": sum(m.get("pvpRank") == 14 for m in members), "hkv": veckan("Total Honorable Kills"),
+         "bgv": veckan("Battlegrounds won"), "dungv": veckan("Total 5-player dungeons entered"),
+         "kramar": summa("Number of hugs"), **(L.get("raidgrupper") or {}), "hyjal": har("The Wild King kills (Hyjal Summit)"),
+         "onyxia": har("Onyxia kills (Onyxia's Lair)")}
+    (ut / "skylt.json").write_text(json.dumps(x, separators=(",", ":")), encoding="utf-8")
+    print("Skylten:", x)
+
+
 def lista(L):
     folk = L["folk"]
     for key, rader in sorted(L["plats"].items()):
@@ -1000,7 +1043,8 @@ def main():
             kl[str(m["id"])] = {**kl.get(str(m["id"]), {}), **t}
     uppdatera_pvprek(L, members)
     uppdatera_vitrin(L, alla)
-    hämta_umbrinoth(L)
+    hämta_racet(L)
+    hämta_raidgrupper(L)
     h.umbrinoth = L.get("umbrinoth") or {}
     uppdatera_gemensamt(L, members, h)
     spara(fil, L)
@@ -1008,6 +1052,10 @@ def main():
         return lista(L)
     klädda = {str(m["id"]) for m in members if {4, 6} <= {g["slot"] for g in m.get("gear") or []}}   # bröst och ben
     bygg(src, L, h, kl, klädda, members, alla if a.fran_git else ())
+    try:
+        skylt(src, L, members, h)
+    except Exception as e:  # noqa: BLE001   förstasidan har reservsiffror, så hallen ska publiceras ändå
+        print(f"::warning::Skylten till hemmet.wtf kunde inte byggas: {e!r}")
 
 
 if __name__ == "__main__":

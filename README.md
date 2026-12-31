@@ -33,7 +33,7 @@ build_dist.py    →  dist/             (det som laddas upp)
 | `hemmet/renders/` | Helkroppsbilder för dem som står på en pall (byggs ur `data/hc/renders/`) |
 | `scripts/fetch_hemmet.py` | Hämtar roster, profiler, gear, rykten, porträtt och pallbilder, och loggar händelser |
 | `scripts/build_hemmet.py` | Bygger sidan, spritarna och renderar 3D-modellerna |
-| `scripts/veckan.py` | Skriver underlaget till veckobrevet, `resan.hemmet.wtf/veckan.txt`: de senaste 7 dagarna, bara fakta |
+| `scripts/veckan.py` | Skriver underlaget till veckobrevet, `hallen.hemmet.wtf/veckan.txt`: de senaste 7 dagarna, bara fakta |
 | `scripts/render_model.py` | Ritar en glTF-modell till en bild (ren numpy, inget GL) |
 | `scripts/build_dist.py` | Samlar sidan i `dist/` för webbhotellet |
 | `scripts/build_demo.py` | Bygger förhandsvisningen med påhittad historik i `DEMO/` |
@@ -91,7 +91,7 @@ En karaktär som inte svarar hoppas över i stället för att fälla körningen.
 - **Achievements** (`TAGNA` och `ATT_TA` i mallen) samlar allt på ett ställe: förstaplatserna, våra egna mål (`MÅL`), exalted som ingen har (`EXALTED`) och det vi gör ihop (`GEMENSAMT`) i `hallen.py`.
   Målen mäts i spelstatistiken och har trappsteg: när ett är taget visas nästa. Ändra aldrig ett steg som finns, lägg till ett nytt sist. Tiden är när hämtningen såg det (`mål:` i `plats`, `gemensamt` i liggaren).
   De gemensamma stegen är satta ur takten 10-31 december 2026, så att det första tar ungefär tre månader. Bossarna räknas i personkills: 20 som fäller The Wild King ihop är 20.
-  Umbrinoth saknas i Blizzards statistik och hämtas från racet på raidingsidan (`hämta_umbrinoth()`), som bara har varje teams första kill. Går det inte att nå gäller det senaste i liggaren.
+  Umbrinoth saknas i Blizzards statistik och hämtas från racet på raidingsidan (`hämta_racet()`), som bara har varje teams första kill. Går det inte att nå gäller det senaste i liggaren.
   `sedda` i liggaren minns vad var och en hade klarat vid första mätningen, så den som flyttar in med allt klart tar inget. Ikonerna ligger i `data/forever/hallen-ikoner/`, hämtade ur spelets filer.
 - **Character pane** (`panel()`) är samma i rummen och när man klickar på ett namn i listorna (`oppna()`, en dialog). Alla i guilden finns i `vitrin.json`, men liggaren sparar bara dem som står i hallen.
 - **Bilderna** sparas i `data/hemmet/hallen/` när platsen tas. **Statyerna** ligger i `assets/hallen/` och laddas först när någon kliver in i ett rum. På datorn öppnas Levelingresan av sig själv, på mobilen väljer man.
@@ -110,6 +110,7 @@ En karaktär som inte svarar hoppas över i stället för att fälla körningen.
   Veckan börjar natten till onsdag (midnatt UTC) och är skillnaden mellan två dagssnapshots. Den som kommer med mitt i veckan räknas från nästa.
   Den valda listan ritas som ett race (`spring()` i mallen, linjerna från Wrapped) där ansiktena följer med längst fram. En slumpad lista öppnas först (`slumpad()`). Kategori, lista och period väljs ovanför racet, och `hojd()` ger racet den höjd som är kvar, så att allt ryms på en skärm.
   Massmördaren räknar kills som ger XP (`med_xp()`: Blizzards rad för XP eller honor, minus honorable kills). Honor ligger i Krigsherren under PvP. Den prickade linjen är förra veckans etta.
+- **Skylten:** `skylt()` skriver `hallen/skylt.json` till förstasidan på hemmet.wtf, som hämtar siffrorna härifrån. Raidgrupperna kommer från raiding-sidan (`hämta_raidgrupper()`). Bara antal, aldrig namn.
 - **Priests som dör två gånger:** med Spirit of Redemption räknar Blizzard varje död dubbelt, så ökningarna blir jämna tal. `änglar()` halverar dödsfallen i dungeons, raids och battlegrounds de dagarna.
   Hämtningen sparar talangen som `sor` i `members.json`, och liggaren minns vilka som har haft den. Gäller bara Hall of Fame, inte veckobrevet, Bedrifter eller Wrapped.
 - **Utseendet** kommer från Blizzards API. Den som har gömt hjälmen i spelet bär föremålet 134110 och står barhuvad här med. Guildens tabard får alltid HEMMETs vapen, eftersom API:ets `guild_crest` ofta är skräp.
@@ -231,7 +232,7 @@ Hamnar Forever i en ny namnrymd läggs den till i listan i `configure()`.
 
 **GitHub Actions** (`.github/workflows/hamta.yml`) kör hämtning och bygge var 30:e minut (startas av cron-job.org via GitHubs API, och via "Run workflow"),
 committar datan (`members`, `items`, `state`, `events`, `snapshots`) tillbaka till repot och publicerar `dist/`
-på **GitHub Pages**: https://resan.hemmet.wtf . Porträtt, ikoner och helkroppsbilder
+på **GitHub Pages**: https://hallen.hemmet.wtf . Porträtt, ikoner och helkroppsbilder
 ligger i Actions-cachen, inte i repot. Boten committar var 30:e minut: kör `git pull` innan du ändrar lokalt.
 
 Secrets (Settings → Secrets and variables → Actions): `BNET_ID`, `BNET_SECRET`.

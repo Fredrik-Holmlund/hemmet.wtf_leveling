@@ -3,7 +3,7 @@ Sammanfattar de senaste 7 dagarna (--dagar N när brevet kommer senare) till dis
 
   python scripts/veckan.py --src data/hemmet
 
-Publiceras på resan.hemmet.wtf/veckan.txt vid varje bygge, så att en AI kan läsa den därifrån.
+Publiceras på hallen.hemmet.wtf/veckan.txt vid varje bygge, så att en AI kan läsa den därifrån.
 Bara fakta, ingen text i guildens röst. Körs efter build_dist.py, som tömmer dist/.
 """
 import argparse

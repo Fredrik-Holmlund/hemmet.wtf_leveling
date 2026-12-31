@@ -124,7 +124,7 @@ jobs:
           path: dist/
           retention-days: 3
 
-  # Publicerar på resan.hemmet.wtf (egen domän: Settings → Pages → Custom domain)
+  # Publicerar på hallen.hemmet.wtf (egen domän: Settings → Pages → Custom domain)
   publicera:
     needs: hamta
     runs-on: ubuntu-latest

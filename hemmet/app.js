@@ -320,7 +320,7 @@ function countdown() {
 
 }
 
-if (DEMO_MODE) { countdown(); setInterval(countdown, 1000); }   // bara rekrytering och demo: resan.hemmet.wtf har ingen nedräkning
+if (DEMO_MODE) { countdown(); setInterval(countdown, 1000); }   // bara rekrytering och demo: hallen.hemmet.wtf har ingen nedräkning
 else { $("count").remove(); $("countLbl").remove(); }
 
 // Glöd i luften. "drift": heron, glöd som svävar upp över hela bilden.
