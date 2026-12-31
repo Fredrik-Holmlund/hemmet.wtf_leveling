@@ -84,6 +84,15 @@ jobs:
       - name: Bygg
         run: python scripts/build_hemmet.py --src "$OUT"
 
+      # Parses till raidtexten på hemmet.wtf. Får inte stoppa något: utan svar gäller det som redan är sparat
+      - name: Parses
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          WCL_ID: ${{ secrets.WCL_ID }}
+          WCL_SECRET: ${{ secrets.WCL_SECRET }}
+        run: python scripts/parses.py --src "$OUT"
+
       # Hall of Fame: för in nya förstaplatser i liggaren (hallen.json) och bygger sidan. Fallerar den sparas datan ändå
       # nedan, men sidan publiceras inte: då ligger den förra kvar i stället för att hallen försvinner
       - name: Hallen
@@ -107,6 +116,7 @@ jobs:
           if [ -d "$OUT/wrapped-2026" ]; then git add "$OUT/wrapped-2026"; fi
           if [ -d "$OUT/resan-2026" ]; then git add "$OUT/resan-2026"; fi
           if [ -f "$OUT/hallen.json" ]; then git add "$OUT/hallen.json" "$OUT/hallen"; fi
+          if [ -f "$OUT/parses.json" ]; then git add "$OUT/parses.json"; fi
           if git diff --cached --quiet; then echo "Inget nytt"; exit 0; fi
           git commit -m "Hämtning $(date -u +'%Y-%m-%d %H:%M') UTC"
           git pull --rebase --autostash   # bygget ändrar filer i hemmet/ som inte ska med

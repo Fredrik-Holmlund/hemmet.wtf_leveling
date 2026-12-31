@@ -978,6 +978,9 @@ def skylt(src, L, members, h):
          "bgv": veckan("Battlegrounds won"), "dungv": veckan("Total 5-player dungeons entered"),
          "kramar": summa("Number of hugs"), **(L.get("raidgrupper") or {}), "hyjal": har("The Wild King kills (Hyjal Summit)"),
          "onyxia": har("Onyxia kills (Onyxia's Lair)")}
+    if (src / "parses.json").exists():
+        for g in ("95", "99"):
+            x["p" + g] = sum(l["antal"].get(g, 0) for l in läs(src / "parses.json").values())
     (ut / "skylt.json").write_text(json.dumps(x, separators=(",", ":")), encoding="utf-8")
     print("Skylten:", x)
 
